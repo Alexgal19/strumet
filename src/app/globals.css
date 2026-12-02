@@ -3,98 +3,98 @@
 @tailwind utilities;
 
 @layer base {
-  /* ===== JASNY MOTYW — Granatowo-Szary ===== */
+  /* ===== JASNY MOTYW — Grejpfrut, Szary i Biel ===== */
   :root {
-    --background: 216 20% 95%;         /* #eff2f6 — chłodna szarość */
-    --foreground: 222 47% 12%;         /* #10192d — głęboki granat */
+    --background: 220 9% 94%;          /* #efeff1 — czysty jasnoszary */
+    --foreground: 220 10% 11%;         /* #1a1b1e — ciemny grafit */
     
-    --card: 0 0% 100%;                 /* #ffffff */
-    --card-foreground: 222 47% 12%;
+    --card: 0 0% 100%;                 /* #ffffff — czysta biel */
+    --card-foreground: 220 10% 11%;
     
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 12%;
+    --popover-foreground: 220 10% 11%;
     
-    --primary: 222 65% 30%;            /* #1b387e — klasyczny granat */
+    --primary: 7 82% 58%;              /* #ec5a47 — soczysty grejpfrut */
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 216 18% 90%;          /* #e1e6ee — srebrna szarość */
-    --secondary-foreground: 222 47% 12%;
+    --secondary: 220 8% 89%;           /* #e1e2e6 — neutralny szary */
+    --secondary-foreground: 220 10% 11%;
     
-    --muted: 216 18% 91%;
-    --muted-foreground: 218 16% 38%;   /* #525d70 — stalowy szary */
+    --muted: 220 8% 90%;
+    --muted-foreground: 220 7% 40%;    /* #5f636b — średni szary */
     
-    --accent: 217 45% 42%;             /* #3b5e9b — stalowy granat */
+    --accent: 14 85% 63%;              /* #f17a50 — ciepły grejpfrut */
     --accent-foreground: 0 0% 100%;
     
-    --destructive: 0 70% 50%;          /* #d92626 */
+    --destructive: 0 72% 50%;          /* #dc2626 */
     --destructive-foreground: 0 0% 100%;
     
-    --border: 216 16% 86%;             /* #d5dce6 */
-    --input: 216 16% 84%;
-    --ring: 222 65% 30%;
+    --border: 220 9% 85%;              /* #d6d8dd */
+    --input: 220 9% 83%;
+    --ring: 7 82% 58%;
     
     --radius: 0.625rem;
 
-    --sidebar-background: 218 28% 97%; /* #f5f7fa */
-    --sidebar-foreground: 222 47% 12%;
-    --sidebar-primary: 222 65% 30%;
+    --sidebar-background: 0 0% 100%;   /* #ffffff — biały pasek boczny */
+    --sidebar-foreground: 220 10% 11%;
+    --sidebar-primary: 7 82% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 216 20% 92%;
-    --sidebar-accent-foreground: 222 47% 12%;
-    --sidebar-border: 216 16% 87%;
-    --sidebar-ring: 222 65% 30%;
+    --sidebar-accent: 220 9% 94%;
+    --sidebar-accent-foreground: 220 10% 11%;
+    --sidebar-border: 220 9% 88%;
+    --sidebar-ring: 7 82% 58%;
 
-    --chart-1: 222 65% 34%;   /* granat */
-    --chart-2: 215 45% 52%;   /* stalowy niebieski */
-    --chart-3: 215 18% 58%;   /* chłodny szary */
-    --chart-4: 220 30% 42%;   /* ciemny łupkowy */
-    --chart-5: 0 70% 50%;     /* czerwień alertów */
+    --chart-1: 7 82% 58%;     /* grejpfrut */
+    --chart-2: 16 86% 66%;    /* jasny koral */
+    --chart-3: 220 8% 48%;    /* grafit */
+    --chart-4: 220 8% 70%;    /* jasny szary */
+    --chart-5: 0 72% 50%;     /* czerwień */
   }
 
-  /* ===== CIEMNY MOTYW — Granatowo-Szary ===== */
+  /* ===== CIEMNY MOTYW — Grejpfrut, Szary i Biel ===== */
   .dark {
-    --background: 222 36% 9%;          /* #0f1521 — głęboki granat */
-    --foreground: 214 25% 94%;         /* #ebf0f7 — chłodna biel */
+    --background: 220 6% 10%;          /* #18191b — matowy ciemnoszary */
+    --foreground: 0 0% 98%;            /* #fafafa — czysta biel */
     
-    --card: 222 30% 13%;               /* #172030 — granatowo-szara karta */
-    --card-foreground: 214 25% 94%;
+    --card: 220 6% 14%;                /* #222326 — neutralna szara karta */
+    --card-foreground: 0 0% 98%;
     
-    --popover: 222 30% 14%;
-    --popover-foreground: 214 25% 94%;
+    --popover: 220 6% 15%;
+    --popover-foreground: 0 0% 98%;
     
-    --primary: 215 72% 58%;            /* #4684e2 — stalowy błękit / granat */
+    --primary: 8 86% 64%;              /* #f26b58 — grejpfrut */
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 220 22% 19%;          /* #263042 — szaro-granatowy */
-    --secondary-foreground: 214 25% 94%;
+    --secondary: 220 5% 20%;           /* #303236 — średni szary */
+    --secondary-foreground: 0 0% 98%;
     
-    --muted: 220 22% 18%;
-    --muted-foreground: 216 16% 68%;   /* #a0acbf — chłodna szarość */
+    --muted: 220 5% 19%;
+    --muted-foreground: 220 5% 68%;    /* #a9acb2 — jasny szary */
     
-    --accent: 216 32% 36%;             /* #3e5579 — przygaszony granat */
-    --accent-foreground: 214 25% 96%;
+    --accent: 15 84% 66%;              /* #f2875c — ciepły grejpfrut */
+    --accent-foreground: 0 0% 100%;
     
-    --destructive: 0 68% 58%;
+    --destructive: 0 72% 58%;
     --destructive-foreground: 0 0% 100%;
     
-    --border: 220 22% 21%;             /* #2a3548 */
-    --input: 220 22% 22%;
-    --ring: 215 72% 58%;
+    --border: 220 5% 23%;              /* #383a3f */
+    --input: 220 5% 24%;
+    --ring: 8 86% 64%;
     
-    --sidebar-background: 224 40% 7%;     /* #0b101b — najciemniejszy granat */
-    --sidebar-foreground: 214 25% 94%;
-    --sidebar-primary: 215 72% 58%;
+    --sidebar-background: 220 6% 8%;   /* #131416 — głęboki szary */
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 8 86% 64%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 22% 16%;
-    --sidebar-accent-foreground: 214 25% 94%;
-    --sidebar-border: 220 24% 17%;
-    --sidebar-ring: 215 72% 58%;
+    --sidebar-accent: 220 5% 17%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 220 5% 19%;
+    --sidebar-ring: 8 86% 64%;
 
-    --chart-1: 215 72% 58%;   /* stalowy niebieski */
-    --chart-2: 217 42% 66%;   /* jasny granat */
-    --chart-3: 215 18% 58%;   /* chłodny szary */
-    --chart-4: 220 25% 44%;   /* ciemny szaro-granatowy */
-    --chart-5: 0 68% 58%;     /* czerwień alertów */
+    --chart-1: 8 86% 64%;     /* grejpfrut */
+    --chart-2: 18 88% 72%;    /* jasny grejpfrut */
+    --chart-3: 0 0% 90%;      /* biel */
+    --chart-4: 220 5% 56%;    /* szary */
+    --chart-5: 0 72% 58%;     /* czerwień */
   }
 
   /* ===== BASE STYLES ===== */

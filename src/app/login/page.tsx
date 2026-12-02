@@ -139,23 +139,23 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-dvh w-full bg-background">
       {/* Left Architectural Brand Panel (Desktop) */}
-      <div className="hidden lg:flex lg:w-[46%] xl:w-[48%] flex-col justify-between bg-[#0b101b] text-slate-100 p-10 xl:p-14 relative overflow-hidden border-r border-slate-800/80">
+      <div className="hidden lg:flex lg:w-[46%] xl:w-[48%] flex-col justify-between bg-[#131416] text-zinc-100 p-10 xl:p-14 relative overflow-hidden border-r border-zinc-800/80">
         {/* Subtle technical grid */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
+              'linear-gradient(to right, #a1a1aa 1px, transparent 1px), linear-gradient(to bottom, #a1a1aa 1px, transparent 1px)',
             backgroundSize: '40px 40px',
           }}
         />
         <div className="relative z-10 flex items-center gap-3">
-          <BrandMark className="h-10 w-10 bg-slate-100 text-[#0b101b]" />
+          <BrandMark className="h-10 w-10 bg-white text-[#131416]" />
           <div>
             <p className="font-heading text-lg font-bold tracking-tight text-white leading-none">
-              Baza<span className="text-[#4684e2]">-ST</span>
+              Baza<span className="text-[#f26b58]">-ST</span>
             </p>
-            <p className="mt-1 text-xs font-medium text-slate-400">Strumet Kadry</p>
+            <p className="mt-1 text-xs font-medium text-zinc-400">Strumet Kadry</p>
           </div>
         </div>
 
@@ -163,38 +163,38 @@ export default function LoginPage() {
           <h2 className="font-heading text-3xl xl:text-4xl font-bold tracking-tight text-white leading-[1.15]">
             {t('auth.subtitle')}
           </h2>
-          <div className="space-y-4 pt-2 border-t border-slate-800">
+          <div className="space-y-4 pt-2 border-t border-zinc-800">
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4684e2]/15 text-[#4684e2]">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f26b58]/15 text-[#f26b58]">
                 <Users className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-100">Kartoteka i certyfikaty</p>
-                <p className="text-xs text-slate-400 mt-0.5">Pełna ewidencja pracowników, szafek, odzieży i skanów uprawnień.</p>
+                <p className="text-sm font-semibold text-white">Kartoteka i certyfikaty</p>
+                <p className="text-xs text-zinc-400 mt-0.5">Pełna ewidencja pracowników, szafek, odzieży i skanów uprawnień.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4684e2]/15 text-[#4684e2]">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f26b58]/15 text-[#f26b58]">
                 <CalendarCheck2 className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-100">Obsada i harmonogram</p>
-                <p className="text-xs text-slate-400 mt-0.5">Kontrola braków na działach, urlopów oraz planowanych przyjęć.</p>
+                <p className="text-sm font-semibold text-white">Obsada i harmonogram</p>
+                <p className="text-xs text-zinc-400 mt-0.5">Kontrola braków na działach, urlopów oraz planowanych przyjęć.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-400/15 text-slate-300">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-zinc-200">
                 <ShieldCheck className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-slate-100">Terminy i legalizacja</p>
-                <p className="text-xs text-slate-400 mt-0.5">Automatyczne przypomnienia o kończących się umowach i odciskach.</p>
+                <p className="text-sm font-semibold text-white">Terminy i legalizacja</p>
+                <p className="text-xs text-zinc-400 mt-0.5">Automatyczne przypomnienia o kończących się umowach i odciskach.</p>
               </div>
             </div>
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-slate-500">
+        <p className="relative z-10 text-xs text-zinc-500">
           Strumet Sp. z o.o. · Wewnętrzny system operacyjny
         </p>
       </div>
