@@ -201,43 +201,45 @@ export function AppTopBar({ pathname }: AppTopBarProps) {
   return (
     <>
       <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
-      <div className="sticky top-0 z-30 w-full bg-background/95 backdrop-blur-sm border-b">
+      <div className="sticky top-0 z-30 w-full bg-card/90 backdrop-blur-md border-b border-border/80">
         {/* Desktop Top Bar */}
-        <header className="hidden md:flex h-16 items-center px-6 gap-4 w-full">
-          <button
-            onClick={() => setCommandOpen(true)}
-            className="hidden lg:flex h-9 w-72 shrink-0 items-center gap-2 rounded-xl border border-border/60 bg-background/60 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/50"
-          >
-            <Search className="h-4 w-4 shrink-0" />
-            <span className="flex-1 text-left">{t('common.search')}</span>
-            <kbd className="pointer-events-none rounded border border-border bg-muted px-1.5 font-mono text-xs font-medium">
-              ⌘K
-            </kbd>
-          </button>
-
+        <header className="hidden md:flex h-14 items-center px-6 gap-4 w-full">
           {breadcrumb ? (
             <nav className="flex items-center gap-2 text-sm flex-1 min-w-0">
               <Link href={breadcrumb.parentHref} className="text-muted-foreground hover:text-foreground transition-colors font-medium whitespace-nowrap">
                 {t(breadcrumb.parent)}
               </Link>
               <ChevronRight className="h-4 w-4 text-muted-foreground/50 shrink-0" />
-              <span className="text-primary font-bold truncate">{t(breadcrumb.current)}</span>
+              <span className="text-foreground font-semibold truncate">{t(breadcrumb.current)}</span>
             </nav>
           ) : (
-            <div className="flex-1" />
+            <div className="flex items-center gap-2.5 flex-1 min-w-0">
+              <span className="text-sm font-semibold text-foreground truncate">{mobilePageTitle}</span>
+            </div>
           )}
 
-          <div className="flex items-center gap-2 ml-auto shrink-0">
+          <button
+            onClick={() => setCommandOpen(true)}
+            className="hidden lg:flex h-9 w-64 shrink-0 items-center gap-2 rounded-lg border border-border bg-background/80 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+          >
+            <Search className="h-4 w-4 shrink-0" />
+            <span className="flex-1 text-left text-[13px]">{t('common.search')}</span>
+            <kbd className="pointer-events-none rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+              ⌘K
+            </kbd>
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
             {(isAdmin || isEditor) && <Notifications />}
             {(isAdmin || isEditor) && <LocalVoiceDialog />}
-            <Separator orientation="vertical" className="h-6 bg-border/50" />
+            <Separator orientation="vertical" className="h-5 mx-1 bg-border" />
             <LanguageToggle />
             <ThemeToggle />
             <Button
               variant="ghost"
               size="icon"
               onClick={handleLogout}
-              className="h-9 w-9 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+              className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
               title={t('common.logout')}
             >
               <LogOut className="h-4 w-4" />
@@ -253,7 +255,7 @@ export function AppTopBar({ pathname }: AppTopBarProps) {
               size="icon"
               onClick={handleBack}
               aria-label={t('common.back')}
-              className="h-12 w-12 rounded-full text-foreground shrink-0"
+              className="h-11 w-11 rounded-lg text-foreground shrink-0"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
@@ -263,22 +265,22 @@ export function AppTopBar({ pathname }: AppTopBarProps) {
               size="icon"
               onClick={() => setCommandOpen(true)}
               aria-label={t('nav.searchSections')}
-              className="h-12 w-12 rounded-full text-foreground shrink-0"
+              className="h-11 w-11 rounded-lg text-foreground shrink-0"
             >
               <Search className="h-5 w-5" />
             </Button>
           ) : null}
 
           {/* Dynamic page title — Android pattern (no brand logo on inner pages) */}
-          <span className="flex-1 text-[15px] font-bold tracking-tight truncate px-1">
+          <span className="flex-1 font-heading text-[15px] font-bold tracking-tight truncate px-1">
             {mobilePageTitle}
           </span>
 
           <div className="flex items-center gap-0.5 shrink-0">
             {(isAdmin || isEditor) && <Notifications />}
-            {(isAdmin || isEditor) && <span className="[&_button]:min-h-12 [&_button]:min-w-12"><LocalVoiceDialog /></span>}
-            <span className="[&_button]:min-h-12 [&_button]:min-w-12"><LanguageToggle /></span>
-            <span className="[&_button]:min-h-12 [&_button]:min-w-12"><ThemeToggle /></span>
+            {(isAdmin || isEditor) && <span className="[&_button]:min-h-11 [&_button]:min-w-11"><LocalVoiceDialog /></span>}
+            <span className="[&_button]:min-h-11 [&_button]:min-w-11"><LanguageToggle /></span>
+            <span className="[&_button]:min-h-11 [&_button]:min-w-11"><ThemeToggle /></span>
           </div>
         </header>
       </div>

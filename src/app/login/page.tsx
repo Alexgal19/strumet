@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Database, Download, Loader2, Share, PlusSquare, User } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Download, Loader2, Share, PlusSquare, ShieldCheck, User, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { getFirebaseServices } from "@/lib/firebase";
 import { signInWithEmailAndPassword, type Auth } from "firebase/auth";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/language-toggle";
+import { BrandMark } from "@/components/app-sidebar";
 
 
 interface BeforeInstallPromptEvent extends Event {
@@ -136,106 +137,172 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full items-start justify-center bg-background p-4 pt-[12vh] sm:items-center sm:pt-4">
-      {/* Animated Background Blobs — odseparowane, aby nie powodowały scrolla */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-blue-500/20 rounded-full blur-[100px] animate-pulse delay-1000" />
-      </div>
+    <div className="relative flex min-h-dvh w-full bg-background">
+      {/* Left Architectural Brand Panel (Desktop) */}
+      <div className="hidden lg:flex lg:w-[46%] xl:w-[48%] flex-col justify-between bg-[#0d1017] text-slate-100 p-10 xl:p-14 relative overflow-hidden border-r border-slate-800/80">
+        {/* Subtle technical grid */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #94a3b8 1px, transparent 1px), linear-gradient(to bottom, #94a3b8 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
+          }}
+        />
+        <div className="relative z-10 flex items-center gap-3">
+          <BrandMark className="h-10 w-10 bg-white text-[#0d1017]" />
+          <div>
+            <p className="font-heading text-lg font-bold tracking-tight text-white leading-none">
+              Baza<span className="text-blue-400">-ST</span>
+            </p>
+            <p className="mt-1 text-xs font-medium text-slate-400">Strumet Kadry</p>
+          </div>
+        </div>
 
-      <div className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] z-20">
-        <LanguageToggle />
-      </div>
-
-      <div className="z-10 w-full max-w-sm animate-in fade-in slide-in-from-bottom-5 duration-500">
-        <Card className="w-full border-0 bg-card/50 backdrop-blur-xl shadow-2xl ring-1 ring-border">
-          <CardHeader className="text-center space-y-4 pb-6">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/30 animate-in zoom-in-75 fade-in duration-300 delay-200">
-              <Database className="h-10 w-10 text-white" />
-            </div>
-            <div className="space-y-1">
-              <CardTitle className="text-3xl font-bold tracking-tight bg-gradient-to-br from-foreground to-foreground/60 bg-clip-text text-transparent">Baza-ST</CardTitle>
-              <CardDescription className="text-muted-foreground text-base">{t('auth.subtitle')}</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium ml-1">{t('auth.email')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="email@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                  className="h-11"
-                />
+        <div className="relative z-10 space-y-6 max-w-md">
+          <h2 className="font-heading text-3xl xl:text-4xl font-bold tracking-tight text-white leading-[1.15]">
+            {t('auth.subtitle')}
+          </h2>
+          <div className="space-y-4 pt-2 border-t border-slate-800">
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-500/15 text-blue-400">
+                <Users className="h-4 w-4" />
               </div>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password" className="text-sm font-medium ml-1">{t('auth.password')}</Label>
+              <div>
+                <p className="text-sm font-semibold text-slate-100">Kartoteka i certyfikaty</p>
+                <p className="text-xs text-slate-400 mt-0.5">Pełna ewidencja pracowników, szafek, odzieży i skanów uprawnień.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                <CalendarCheck2 className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-100">Obsada i harmonogram</p>
+                <p className="text-xs text-slate-400 mt-0.5">Kontrola braków na działach, urlopów oraz planowanych przyjęć.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+                <ShieldCheck className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-slate-100">Terminy i legalizacja</p>
+                <p className="text-xs text-slate-400 mt-0.5">Automatyczne przypomnienia o kończących się umowach i odciskach.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-slate-500">
+          Strumet Sp. z o.o. · Wewnętrzny system operacyjny
+        </p>
+      </div>
+
+      {/* Right Login Form Panel */}
+      <div className="relative flex flex-1 flex-col items-center justify-center p-4 sm:p-8">
+        <div className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] z-20">
+          <LanguageToggle />
+        </div>
+
+        <div className="w-full max-w-sm sm:max-w-[400px]">
+          <Card className="w-full border border-border/80 bg-card shadow-lg rounded-2xl">
+            <CardHeader className="space-y-3 pb-5">
+              <div className="flex items-center gap-3 lg:hidden">
+                <BrandMark className="h-10 w-10" />
+                <div>
+                  <CardTitle className="text-xl font-bold tracking-tight">
+                    Baza<span className="text-primary">-ST</span>
+                  </CardTitle>
+                  <CardDescription className="text-xs">{t('auth.subtitle')}</CardDescription>
                 </div>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  placeholder="********"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  className="h-11"
-                />
               </div>
-              {error && (
-                <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-sm font-medium text-destructive animate-in fade-in duration-200">
-                  {error}
+              <div className="hidden lg:block space-y-1">
+                <CardTitle className="text-2xl font-bold tracking-tight">{t('auth.login')}</CardTitle>
+                <CardDescription className="text-sm">{t('auth.subtitle')}</CardDescription>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('auth.email')}</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="email@example.com"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isLoading}
+                    className="h-11"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('auth.password')}</Label>
+                  <Input
+                    id="password"
+                    type="password"
+                    required
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                    className="h-11"
+                  />
+                </div>
+                {error && (
+                  <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-sm font-medium text-destructive">
+                    {error}
+                  </div>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full h-11 text-sm font-semibold"
+                  disabled={isLoading}
+                >
+                  {isLoading ? <Loader2 className="animate-spin" /> : (
+                    <>
+                      <span>{t('auth.login')}</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-[11px] font-medium uppercase tracking-wider">
+                  <span className="bg-card px-2.5 text-muted-foreground">{t('auth.or')}</span>
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-11"
+                onClick={() => router.push('/harmonogram')}
+              >
+                <User className="mr-2 h-4 w-4" />
+                {t('auth.guest')}
+              </Button>
+
+              <div className="text-center text-sm">
+                <span className="text-muted-foreground">{t('auth.noAccount')} </span>
+                <Link href="/register" className="text-primary hover:underline font-semibold">
+                  {t('auth.register')}
+                </Link>
+              </div>
+
+              {(deferredPrompt || isIOS) && (
+                <div className="pt-1">
+                  <Button variant="secondary" className="w-full h-11" onClick={handleInstallClick}>
+                    <Download className="mr-2 h-4 w-4" />
+                    {t('auth.install')}
+                  </Button>
                 </div>
               )}
-              <Button
-                type="submit"
-                className="w-full h-11 bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 shadow-lg shadow-primary/25 transition-all text-base font-medium"
-                disabled={isLoading}
-              >
-                {isLoading ? <Loader2 className="animate-spin" /> : t('auth.login')}
-              </Button>
-            </form>
-
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-transparent px-2 text-muted-foreground">{t('auth.or')}</span>
-              </div>
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full h-11"
-              onClick={() => router.push('/harmonogram')}
-            >
-              <User className="mr-2 h-4 w-4" />
-              {t('auth.guest')}
-            </Button>
-
-            <div className="text-center text-sm">
-              <span className="text-muted-foreground">{t('auth.noAccount')} </span>
-              <Link href="/register" className="text-primary hover:text-primary/80 font-semibold transition-colors">
-                {t('auth.register')}
-              </Link>
-            </div>
-
-            {(deferredPrompt || isIOS) && (
-              <div className="pt-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <Button variant="outline" className="w-full h-11" onClick={handleInstallClick}>
-                  <Download className="mr-2 h-4 w-4" />
-                  {t('auth.install')}
-                </Button>
-              </div>
-            )}
 
             <Dialog open={isIOSOpen} onOpenChange={setIsIOSOpen}>
               <DialogContent className="sm:max-w-md">
@@ -275,6 +342,7 @@ export default function LoginPage() {
             </Dialog>
           </CardContent>
         </Card>
+        </div>
       </div>
     </div>
   );

@@ -15,15 +15,17 @@ export function KpiCards({ stats, upcomingHiresNote, turnoverRate }: KpiCardsPro
   const { t } = useI18n();
   return (
     <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-      <Card className="glass-card border-0 min-w-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-1 space-y-0 px-3 pb-1 pt-3 sm:px-6 sm:pt-6 sm:pb-2">
-          <CardTitle className="text-sm leading-tight font-medium sm:text-base">
+      <Card className="surface-elevated min-w-0">
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3.5 pb-1.5 pt-3.5 sm:px-5 sm:pt-5 sm:pb-2">
+          <CardTitle className="text-xs sm:text-[13px] leading-tight font-semibold uppercase tracking-wider text-muted-foreground">
             {t('dashboard.activeEmployees')}
           </CardTitle>
-          <Users className="h-4 w-4 text-primary" />
+          <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Users className="h-4 w-4" />
+          </span>
         </CardHeader>
-        <CardContent className="px-3 pb-3 sm:px-6 sm:pb-6">
-          <div className="text-2xl font-bold sm:text-3xl text-gradient-primary">
+        <CardContent className="px-3.5 pb-3.5 sm:px-5 sm:pb-5">
+          <div className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl text-foreground">
             {stats.totalActiveEmployees}
           </div>
           <p className="hidden text-xs text-muted-foreground mt-1 sm:block">
@@ -38,45 +40,51 @@ export function KpiCards({ stats, upcomingHiresNote, turnoverRate }: KpiCardsPro
         </CardContent>
       </Card>
 
-      <Card className="glass-card border-0 min-w-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-1 space-y-0 px-3 pb-1 pt-3 sm:px-6 sm:pt-6 sm:pb-2">
-          <CardTitle className="text-sm leading-tight font-medium sm:text-base">
+      <Card className="surface-elevated min-w-0">
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3.5 pb-1.5 pt-3.5 sm:px-5 sm:pt-5 sm:pb-2">
+          <CardTitle className="text-xs sm:text-[13px] leading-tight font-semibold uppercase tracking-wider text-muted-foreground">
             {t('dashboard.departments')}
           </CardTitle>
-          <Building className="h-4 w-4 text-accent" />
+          <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <Building className="h-4 w-4" />
+          </span>
         </CardHeader>
-        <CardContent className="px-3 pb-3 sm:px-6 sm:pb-6">
-          <div className="text-2xl font-bold sm:text-3xl">{stats.totalDepartments}</div>
+        <CardContent className="px-3.5 pb-3.5 sm:px-5 sm:pb-5">
+          <div className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">{stats.totalDepartments}</div>
           <p className="hidden text-xs text-muted-foreground mt-1 sm:block">
             {t('dashboard.departmentsDesc')}
           </p>
         </CardContent>
       </Card>
 
-      <Card className="glass-card border-0 min-w-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-1 space-y-0 px-3 pb-1 pt-3 sm:px-6 sm:pt-6 sm:pb-2">
-          <CardTitle className="text-sm leading-tight font-medium sm:text-base">
+      <Card className="surface-elevated min-w-0">
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3.5 pb-1.5 pt-3.5 sm:px-5 sm:pt-5 sm:pb-2">
+          <CardTitle className="text-xs sm:text-[13px] leading-tight font-semibold uppercase tracking-wider text-muted-foreground">
             {t('dashboard.jobTitles')}
           </CardTitle>
-          <Briefcase className="h-4 w-4 text-primary" />
+          <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Briefcase className="h-4 w-4" />
+          </span>
         </CardHeader>
-        <CardContent className="px-3 pb-3 sm:px-6 sm:pb-6">
-          <div className="text-2xl font-bold sm:text-3xl">{stats.totalJobTitles}</div>
+        <CardContent className="px-3.5 pb-3.5 sm:px-5 sm:pb-5">
+          <div className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">{stats.totalJobTitles}</div>
           <p className="hidden text-xs text-muted-foreground mt-1 sm:block">
             {t('dashboard.jobTitlesDesc')}
           </p>
         </CardContent>
       </Card>
 
-      <Card className="glass-card border-0 min-w-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-1 space-y-0 px-3 pb-1 pt-3 sm:px-6 sm:pt-6 sm:pb-2">
-          <CardTitle className="text-sm leading-tight font-medium sm:text-base">
+      <Card className="surface-elevated min-w-0">
+        <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 px-3.5 pb-1.5 pt-3.5 sm:px-5 sm:pt-5 sm:pb-2">
+          <CardTitle className="text-xs sm:text-[13px] leading-tight font-semibold uppercase tracking-wider text-muted-foreground">
             {t('dashboard.turnover')}
           </CardTitle>
-          <TrendingUp className="h-4 w-4 text-muted-foreground" />
+          <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <TrendingUp className="h-4 w-4" />
+          </span>
         </CardHeader>
-        <CardContent className="px-3 pb-3 sm:px-6 sm:pb-6">
-          <div className="text-2xl font-bold sm:text-3xl">
+        <CardContent className="px-3.5 pb-3.5 sm:px-5 sm:pb-5">
+          <div className="text-2xl font-bold tracking-tight tabular-nums sm:text-3xl">
             {turnoverRate ? `${turnoverRate.rate}%` : '—'}
           </div>
           <p className="hidden text-xs text-muted-foreground mt-1 line-clamp-1 sm:block">

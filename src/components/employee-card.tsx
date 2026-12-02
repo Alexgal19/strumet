@@ -28,10 +28,13 @@ const isPlannedTermination = (employee: Employee): boolean => {
   return planned.setHours(0, 0, 0, 0) >= today.getTime();
 };
 
-// Deterministic avatar color based on first character of name
+// Deterministic tonal avatar styling (refined, high-craft palette)
 const AVATAR_COLORS = [
-  'bg-emerald-500', 'bg-blue-500', 'bg-violet-500', 'bg-amber-500',
-  'bg-rose-500', 'bg-cyan-500', 'bg-orange-500', 'bg-indigo-500',
+  'bg-primary/10 text-primary border border-primary/20',
+  'bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/20',
+  'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20',
+  'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20',
+  'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20',
 ];
 
 const ACTION_W = 76;
@@ -206,7 +209,7 @@ export const EmployeeCard = React.memo(function EmployeeCard({
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
         className={cn(
-          'relative z-10 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 bg-white p-3 transition-shadow cursor-pointer hover:shadow-md dark:bg-secondary',
+          'relative z-10 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 bg-card p-3.5 transition-colors cursor-pointer hover:bg-muted/30',
           onVacation && 'animate-vacation-blink'
         )}
         style={{
@@ -216,7 +219,7 @@ export const EmployeeCard = React.memo(function EmployeeCard({
       >
         {/* Avatar */}
         <div className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white shadow-sm',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
           avatarColor
         )}>
           {initial}

@@ -124,18 +124,19 @@ export function DataTable<TData extends { id: string }, TValue>({
     <div className="flex-grow flex flex-col h-full">
       <div
         ref={parentRef}
-        className="flex-grow overflow-auto rounded-lg border"
+        className="flex-grow overflow-auto surface-elevated"
         onScroll={handleScroll}
       >
         <Table className="border-collapse">
-          <TableHeader className="sticky top-0 bg-background/80 backdrop-blur-sm z-10">
+          <TableHeader className="sticky top-0 bg-muted/60 backdrop-blur-sm z-10 border-b border-border">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
                       key={header.id}
                       style={{ width: header.getSize() }}
+                      className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground h-10"
                     >
                       {header.isPlaceholder
                         ? null
@@ -212,24 +213,23 @@ export function DataTable<TData extends { id: string }, TValue>({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-center space-x-4 py-4">
-        <div className="flex-1 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div className="text-xs font-medium text-muted-foreground tabular-nums">
           Wybrano {table.getFilteredSelectedRowModel().rows.length} z{" "}
           {table.getFilteredRowModel().rows.length} wierszy.
         </div>
-        <div className="flex items-center justify-center space-x-4">
+        <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
           >
-            <ChevronLeft className="mr-2 h-4 w-4" />
+            <ChevronLeft className="mr-1.5 h-4 w-4" />
             {t('importx.previous')}
           </Button>
-          <span className="text-sm font-medium">
-            Strona {table.getState().pagination.pageIndex + 1} z{" "}
-            {table.getPageCount()}
+          <span className="px-2 text-xs font-semibold tabular-nums text-muted-foreground">
+            {table.getState().pagination.pageIndex + 1} / {Math.max(1, table.getPageCount())}
           </span>
           <Button
             variant="outline"
@@ -238,7 +238,7 @@ export function DataTable<TData extends { id: string }, TValue>({
             disabled={!table.getCanNextPage()}
           >
             {t('importx.next')}
-            <ChevronRight className="ml-2 h-4 w-4" />
+            <ChevronRight className="ml-1.5 h-4 w-4" />
           </Button>
         </div>
       </div>

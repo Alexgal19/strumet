@@ -18,6 +18,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useI18n } from '@/lib/i18n';
 
 import { getNavRole, getVisibleSections, isNavItemActive } from './app-navigation';
+import { BrandMark } from './app-sidebar';
 
 interface AppMobileDrawerProps {
   open: boolean;
@@ -64,27 +65,31 @@ export function AppMobileDrawer({ open, onOpenChange, pathname }: AppMobileDrawe
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetContent
         side="bottom"
-        className="flex flex-col h-[min(85dvh,760px)] bg-background p-0 rounded-t-3xl [&>button]:flex [&>button]:h-12 [&>button]:w-12 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-full"
+        className="flex flex-col h-[min(85dvh,760px)] bg-background p-0 rounded-t-2xl [&>button]:flex [&>button]:h-11 [&>button]:w-11 [&>button]:items-center [&>button]:justify-center [&>button]:rounded-lg"
       >
-        <SheetHeader className="p-4 pr-14 border-b text-left flex flex-row items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
-            <span className="text-sm font-black text-white">S</span>
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border shrink-0" aria-hidden="true" />
+        <SheetHeader className="px-4 py-3 pr-14 border-b border-border/80 text-left flex flex-row items-center gap-3 shrink-0">
+          <BrandMark />
+          <div className="flex flex-col">
+            <SheetTitle className="text-base font-bold leading-none">
+              Baza<span className="text-primary">-ST</span>
+            </SheetTitle>
+            <span className="mt-1 text-[11px] font-medium text-muted-foreground leading-none">
+              Strumet Kadry
+            </span>
           </div>
-          <SheetTitle className="text-lg font-bold">
-            Baza<span className="text-primary">-ST</span>
-          </SheetTitle>
         </SheetHeader>
 
         {!isGuest && (
           <div className="relative px-4 pt-3 shrink-0">
-            <Search className="absolute left-7 top-[26px] h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <Search className="absolute left-7 top-[25px] h-4 w-4 text-muted-foreground" aria-hidden="true" />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('nav.findSection')}
               aria-label={t('nav.findSectionLabel')}
-              className="h-12 w-full rounded-xl border bg-background pl-11 pr-4 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-11 w-full rounded-lg border border-input bg-card pl-10 pr-4 text-sm outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
             />
           </div>
         )}
@@ -93,7 +98,7 @@ export function AppMobileDrawer({ open, onOpenChange, pathname }: AppMobileDrawe
             {sections.length === 0 && <p className="px-2 py-6 text-sm text-muted-foreground">{t('nav.noSection')}</p>}
             {sections.map((section) => (
               <div key={section.title} className="mb-4 last:mb-0">
-                <p className="px-2 pb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+                <p className="px-1 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/70">
                   {t(section.title)}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
@@ -107,13 +112,13 @@ export function AppMobileDrawer({ open, onOpenChange, pathname }: AppMobileDrawe
                         onClick={() => { onOpenChange(false); setQuery(''); }}
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                          'flex items-center gap-3 min-h-[48px] px-3 py-2 rounded-2xl border transition-colors',
+                          'flex items-center gap-2.5 min-h-[48px] px-3 py-2 rounded-xl border transition-colors',
                           isActive
-                            ? 'border-primary/30 bg-primary/10 text-primary font-semibold'
-                            : 'border-border/50 bg-card/50 text-foreground font-medium hover:bg-muted'
+                            ? 'border-primary/40 bg-primary/10 text-primary font-semibold'
+                            : 'border-border/80 bg-card text-foreground font-medium hover:bg-muted/70'
                         )}
                       >
-                        <Icon className="h-5 w-5 shrink-0" />
+                        <Icon className="h-[18px] w-[18px] shrink-0" />
                         <span className="text-[13px] leading-tight">{t(item.label)}</span>
                       </Link>
                     );

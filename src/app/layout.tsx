@@ -24,8 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
+    { media: '(prefers-color-scheme: light)', color: '#f3f5f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#0d1017' },
   ],
 };
 
@@ -58,7 +58,7 @@ export default function RootLayout({
   return (
     <html lang="pl" suppressHydrationWarning>
       <body className={cn(
-        "font-sans antialiased bg-background text-foreground tracking-tight selection:bg-primary/20",
+        "font-sans antialiased bg-background text-foreground selection:bg-primary/15",
         inter.variable,
         jakarta.variable
       )}>
