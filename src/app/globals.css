@@ -3,98 +3,98 @@
 @tailwind utilities;
 
 @layer base {
-  /* ===== JASNY MOTYW — Neutral Stone & Sage ===== */
+  /* ===== JASNY MOTYW — Granatowo-Szary ===== */
   :root {
-    --background: 0 0% 96%;           /* #f5f5f5 — neutral architectural light */
-    --foreground: 0 0% 9%;            /* #171717 — deep ink */
+    --background: 216 20% 95%;         /* #eff2f6 — chłodna szarość */
+    --foreground: 222 47% 12%;         /* #10192d — głęboki granat */
     
     --card: 0 0% 100%;                 /* #ffffff */
-    --card-foreground: 0 0% 9%;
+    --card-foreground: 222 47% 12%;
     
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
+    --popover-foreground: 222 47% 12%;
     
-    --primary: 138 35% 38%;            /* #3f8252 — sage forest green */
+    --primary: 222 65% 30%;            /* #1b387e — klasyczny granat */
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 0 0% 92%;             /* #ebebeb */
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 216 18% 90%;          /* #e1e6ee — srebrna szarość */
+    --secondary-foreground: 222 47% 12%;
     
-    --muted: 0 0% 92%;
-    --muted-foreground: 0 0% 40%;      /* neutral graphite secondary text */
+    --muted: 216 18% 91%;
+    --muted-foreground: 218 16% 38%;   /* #525d70 — stalowy szary */
     
-    --accent: 30 45% 48%;              /* #b27a44 — warm bronze/sand */
+    --accent: 217 45% 42%;             /* #3b5e9b — stalowy granat */
     --accent-foreground: 0 0% 100%;
     
     --destructive: 0 70% 50%;          /* #d92626 */
     --destructive-foreground: 0 0% 100%;
     
-    --border: 0 0% 88%;                /* #e0e0e0 — crisp hairline */
-    --input: 0 0% 85%;
-    --ring: 138 35% 38%;
+    --border: 216 16% 86%;             /* #d5dce6 */
+    --input: 216 16% 84%;
+    --ring: 222 65% 30%;
     
     --radius: 0.625rem;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 138 35% 38%;
+    --sidebar-background: 218 28% 97%; /* #f5f7fa */
+    --sidebar-foreground: 222 47% 12%;
+    --sidebar-primary: 222 65% 30%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 93%;
-    --sidebar-accent-foreground: 0 0% 9%;
-    --sidebar-border: 0 0% 89%;
-    --sidebar-ring: 138 35% 38%;
+    --sidebar-accent: 216 20% 92%;
+    --sidebar-accent-foreground: 222 47% 12%;
+    --sidebar-border: 216 16% 87%;
+    --sidebar-ring: 222 65% 30%;
 
-    --chart-1: 138 35% 42%;   /* sage green */
-    --chart-2: 30 48% 52%;    /* warm sand */
-    --chart-3: 0 0% 45%;      /* neutral slate */
-    --chart-4: 43 74% 49%;    /* ochre */
-    --chart-5: 0 70% 50%;     /* crimson */
+    --chart-1: 222 65% 34%;   /* granat */
+    --chart-2: 215 45% 52%;   /* stalowy niebieski */
+    --chart-3: 215 18% 58%;   /* chłodny szary */
+    --chart-4: 220 30% 42%;   /* ciemny łupkowy */
+    --chart-5: 0 70% 50%;     /* czerwień alertów */
   }
 
-  /* ===== CIEMNY MOTYW — Matte Obsidian & Sage (jak na zdjęciu) ===== */
+  /* ===== CIEMNY MOTYW — Granatowo-Szary ===== */
   .dark {
-    --background: 240 6% 4%;           /* #0a0a0b — matte obsidian */
-    --foreground: 0 0% 95%;            /* #f2f2f2 — crisp white */
+    --background: 222 36% 9%;          /* #0f1521 — głęboki granat */
+    --foreground: 214 25% 94%;         /* #ebf0f7 — chłodna biel */
     
-    --card: 240 5% 8%;                 /* #141416 — elevated matte charcoal */
-    --card-foreground: 0 0% 95%;
+    --card: 222 30% 13%;               /* #172030 — granatowo-szara karta */
+    --card-foreground: 214 25% 94%;
     
-    --popover: 240 5% 9%;              /* #161618 */
-    --popover-foreground: 0 0% 95%;
+    --popover: 222 30% 14%;
+    --popover-foreground: 214 25% 94%;
     
-    --primary: 136 33% 56%;            /* #6bb37d — sage green accent */
-    --primary-foreground: 240 6% 5%;
+    --primary: 215 72% 58%;            /* #4684e2 — stalowy błękit / granat */
+    --primary-foreground: 0 0% 100%;
     
-    --secondary: 240 4% 13%;           /* #202022 */
-    --secondary-foreground: 0 0% 95%;
+    --secondary: 220 22% 19%;          /* #263042 — szaro-granatowy */
+    --secondary-foreground: 214 25% 94%;
     
-    --muted: 240 4% 12%;               /* #1e1e20 */
-    --muted-foreground: 240 4% 62%;    /* #9a9aa0 — clean muted grey */
+    --muted: 220 22% 18%;
+    --muted-foreground: 216 16% 68%;   /* #a0acbf — chłodna szarość */
     
-    --accent: 30 46% 60%;              /* #c7986b — warm sand/tan */
-    --accent-foreground: 240 6% 5%;
+    --accent: 216 32% 36%;             /* #3e5579 — przygaszony granat */
+    --accent-foreground: 214 25% 96%;
     
     --destructive: 0 68% 58%;
     --destructive-foreground: 0 0% 100%;
     
-    --border: 240 4% 16%;              /* #27272a — subtle matte hairline */
-    --input: 240 4% 18%;
-    --ring: 136 33% 56%;
+    --border: 220 22% 21%;             /* #2a3548 */
+    --input: 220 22% 22%;
+    --ring: 215 72% 58%;
     
-    --sidebar-background: 240 6% 3%;     /* #070708 — deepest rail */
-    --sidebar-foreground: 0 0% 95%;
-    --sidebar-primary: 136 33% 56%;
-    --sidebar-primary-foreground: 240 6% 5%;
-    --sidebar-accent: 240 4% 12%;
-    --sidebar-accent-foreground: 0 0% 95%;
-    --sidebar-border: 240 4% 14%;
-    --sidebar-ring: 136 33% 56%;
+    --sidebar-background: 224 40% 7%;     /* #0b101b — najciemniejszy granat */
+    --sidebar-foreground: 214 25% 94%;
+    --sidebar-primary: 215 72% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 22% 16%;
+    --sidebar-accent-foreground: 214 25% 94%;
+    --sidebar-border: 220 24% 17%;
+    --sidebar-ring: 215 72% 58%;
 
-    --chart-1: 136 33% 56%;   /* sage green */
-    --chart-2: 30 46% 60%;    /* warm sand */
-    --chart-3: 0 0% 60%;      /* light graphite */
-    --chart-4: 43 70% 56%;    /* muted gold */
-    --chart-5: 0 68% 58%;     /* crimson */
+    --chart-1: 215 72% 58%;   /* stalowy niebieski */
+    --chart-2: 217 42% 66%;   /* jasny granat */
+    --chart-3: 215 18% 58%;   /* chłodny szary */
+    --chart-4: 220 25% 44%;   /* ciemny szaro-granatowy */
+    --chart-5: 0 68% 58%;     /* czerwień alertów */
   }
 
   /* ===== BASE STYLES ===== */
