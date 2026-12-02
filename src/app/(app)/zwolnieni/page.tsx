@@ -280,13 +280,14 @@ export default function ZwolnieniPage() {
             <Sheet open={!!editingEmployee} onOpenChange={(open) => !open && setEditingEmployee(null)}>
               <SheetContent
                 side="bottom"
-                className="h-[92dvh] p-0 flex flex-col rounded-t-3xl bg-background [&>button]:hidden"
+                className="h-[92dvh] p-0 flex flex-col rounded-t-2xl bg-background [&>button]:hidden"
                 onInteractOutside={(e) => e.preventDefault()}
               >
-                <SheetHeader className="p-4 border-b bg-background/80 shrink-0 text-left">
-                  <SheetTitle className="text-xl font-bold tracking-tight">{t('employee.editEmployee')}</SheetTitle>
+                <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-border shrink-0" aria-hidden="true" />
+                <SheetHeader className="px-4 py-3 border-b border-border bg-card shrink-0 text-left">
+                  <SheetTitle className="text-lg font-bold tracking-tight">{t('employee.editEmployee')}</SheetTitle>
                 </SheetHeader>
-                <div className="flex-1 min-h-0 overflow-y-auto p-4 custom-scrollbar">
+                <div className="flex-1 min-h-0 overflow-y-auto p-3.5 custom-scrollbar">
                   {form}
                 </div>
               </SheetContent>
@@ -296,9 +297,9 @@ export default function ZwolnieniPage() {
 
         return (
           <Dialog open={!!editingEmployee} onOpenChange={(open) => !open && setEditingEmployee(null)}>
-            <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-5xl flex-col overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl">
-              <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-5">
-                <DialogTitle className="text-xl font-bold tracking-tight">
+            <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-2rem)] max-w-5xl flex-col overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl">
+              <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-4">
+                <DialogTitle className="text-lg font-bold tracking-tight">
                   {t('employee.editEmployee')}
                 </DialogTitle>
               </DialogHeader>

@@ -34,7 +34,7 @@ export const DatePickerInput = ({ value, onChange, placeholder, maxDate }: { val
                 <Button
                     type="button"
                     variant={"outline"}
-                    className={cn("w-full justify-start text-left font-normal h-11 transition-all", !dateValue && "text-muted-foreground")}
+                    className={cn("w-full justify-start text-left font-normal h-10 transition-all", !dateValue && "text-muted-foreground")}
                 >
                     <CalendarIcon className="mr-2 h-4 w-4" />
                     {dateValue ? formatDate(dateValue, "PPP", dateLocale) : <span>{placeholder}</span>}
@@ -415,370 +415,406 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
 
     return (
         <div className="flex min-h-full flex-col relative">
-            {/* Quick Actions Header */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/30 p-3 sm:p-4 md:mb-5">
-                {employee && (
-                    <div className="w-full min-w-0 border-b border-border/60 pb-3">
-                        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t('employee.employeeData')}</p>
-                        <p className="mt-1 break-words text-lg font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{employee.fullName}</p>
-                        <p className="mt-1 break-words text-sm text-muted-foreground">{employee.department}{employee.jobTitle ? ` · ${employee.jobTitle}` : ''}</p>
+            {/* Compact Quick Actions Header */}
+            <div ref={topRef} className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-border bg-card px-3.5 py-2.5 sm:px-4">
+                {employee ? (
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <p className="break-words text-base font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">
+                                {employee.fullName}
+                            </p>
+                            <span className="inline-flex items-center rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                                {employee.department}{employee.jobTitle ? ` · ${employee.jobTitle}` : ''}
+                            </span>
+                        </div>
                     </div>
+                ) : (
+                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        {t('employee.addEmployee')}
+                    </p>
                 )}
-                <div ref={topRef} className="flex flex-wrap items-center gap-2">
-                    <Button type="button" variant="outline" size="sm" onClick={handleCopyFullName} className="h-9 gap-2 bg-background/50">
-                        <ClipboardCopy className="h-4 w-4" />
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" variant="outline" size="sm" onClick={handleCopyFullName} className="h-9 gap-1.5">
+                        <ClipboardCopy className="h-3.5 w-3.5" />
                         <span>{t('employee.copyData')}</span>
                     </Button>
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={!employee}
-                                className={cn(
-                                    'h-9 gap-2 bg-background/50',
-                                    absenceDates.length > 0 && 'border-destructive/40 text-destructive'
-                                )}
-                            >
-                                <CalendarOff className="h-4 w-4" />
-                                <span>{t('employee.absence')}</span>
-                                {absenceDates.length > 0 && (
-                                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-xs font-semibold text-white">
-                                        {absenceDates.length}
-                                    </span>
-                                )}
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start" side="bottom">
-                            <div className="flex flex-col">
-                                <Calendar
-                                    mode="multiple"
-                                    selected={absenceDates.map(a => a.date)}
-                                    onSelect={handleToggleAbsenceDays}
-                                    locale={dateLocale}
-                                    initialFocus
-                                />
-                                <div className="border-t p-3 space-y-2">
-                                    <p className="text-xs text-muted-foreground">
-                                        {t('employee.absenceHint')}
-                                    </p>
-                                    {absenceDates.length > 0 && (
-                                        <div className="space-y-1.5">
-                                            <p className="text-xs font-medium">
-                                                {t('employee.absenceDays', { count: absenceDates.length })}
-                                            </p>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {absenceDates.map(a => (
-                                                    <span
-                                                        key={a.id}
-                                                        className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
-                                                    >
-                                                        {formatDate(a.key)}
-                                                        <button
-                                                            type="button"
-                                                            aria-label={t('employee.removeAbsence', { date: formatDate(a.key) })}
-                                                            className="rounded-sm hover:bg-destructive/20"
-                                                            onClick={() => handleRemoveAbsence(a.id)}
-                                                        >
-                                                            <X className="h-3 w-3" />
-                                                        </button>
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </div>
+                    {employee && (
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    className={cn(
+                                        'h-9 gap-1.5',
+                                        absenceDates.length > 0 && 'border-destructive/50 text-destructive'
                                     )}
+                                >
+                                    <CalendarOff className="h-3.5 w-3.5" />
+                                    <span>{t('employee.absence')}</span>
+                                    {absenceDates.length > 0 && (
+                                        <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-semibold text-white">
+                                            {absenceDates.length}
+                                        </span>
+                                    )}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="end" side="bottom">
+                                <div className="flex flex-col">
+                                    <Calendar
+                                        mode="multiple"
+                                        selected={absenceDates.map(a => a.date)}
+                                        onSelect={handleToggleAbsenceDays}
+                                        locale={dateLocale}
+                                        initialFocus
+                                    />
+                                    <div className="border-t p-3 space-y-2">
+                                        <p className="text-xs text-muted-foreground">
+                                            {t('employee.absenceHint')}
+                                        </p>
+                                        {absenceDates.length > 0 && (
+                                            <div className="space-y-1.5">
+                                                <p className="text-xs font-medium">
+                                                    {t('employee.absenceDays', { count: absenceDates.length })}
+                                                </p>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {absenceDates.map(a => (
+                                                        <span
+                                                            key={a.id}
+                                                            className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
+                                                        >
+                                                            {formatDate(a.key)}
+                                                            <button
+                                                                type="button"
+                                                                aria-label={t('employee.removeAbsence', { date: formatDate(a.key) })}
+                                                                className="rounded-sm hover:bg-destructive/20"
+                                                                onClick={() => handleRemoveAbsence(a.id)}
+                                                            >
+                                                                <X className="h-3 w-3" />
+                                                            </button>
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        </PopoverContent>
-                    </Popover>
+                            </PopoverContent>
+                        </Popover>
+                    )}
+                    {clothingSet && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={handleOpenClothingDialog}
+                            className="h-9 gap-1.5"
+                        >
+                            <Shirt className="h-3.5 w-3.5" />
+                            <span>{t('employee.issueClothing')}</span>
+                        </Button>
+                    )}
                 </div>
-                {clothingSet && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={handleOpenClothingDialog}
-                        className="h-9 gap-2 bg-background/50"
-                    >
-                        <Shirt className="h-4 w-4" />
-                        <span>{t('employee.issueClothing')}</span>
-                    </Button>
-                )}
             </div>
 
             <form onSubmit={handleSubmit} className="flex min-h-0 flex-grow flex-col">
-              {/* Kreator mobilny — wskaźnik postępu */}
+              {/* Kreator mobilny — klikalny wskaźnik postępu */}
               {isMobileWizard && (
-                <div className="px-3 sm:px-6 pb-3 sm:pb-4">
-                  <p className="text-sm font-semibold text-foreground mb-2">
-                    {t('employee.stepOf', { step: step + 1, total: STEPS.length, name: t(STEPS[step]) })}
-                  </p>
-                  <div className="flex gap-1.5">
+                <div className="pb-3.5">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {t('employee.stepOf', { step: step + 1, total: STEPS.length, name: t(STEPS[step]) })}
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5">
                     {STEPS.map((s, i) => (
-                      <div
+                      <button
                         key={s}
-                        className={cn('h-1.5 flex-1 rounded-full transition-colors', i <= step ? 'bg-primary' : 'bg-muted')}
+                        type="button"
+                        onClick={() => setStep(i)}
+                        className={cn(
+                          'h-2 rounded-full transition-colors',
+                          i === step ? 'bg-primary' : i < step ? 'bg-primary/50' : 'bg-muted'
+                        )}
+                        aria-label={t(s)}
                       />
                     ))}
                   </div>
                 </div>
               )}
-              <div className="grid grid-cols-1 items-start gap-3 px-0 pb-6 sm:gap-4 md:grid-cols-2 md:gap-5">
+              <div className="grid grid-cols-1 items-start gap-3.5 pb-6 md:grid-cols-2 md:gap-4">
 
                 {/* Panel 1: Dane osobowe */}
-                <div className={cn('flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5', isMobileWizard && step !== 0 && 'hidden')}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-6 w-1 rounded-full bg-primary" />
-                      <h3 className="font-semibold text-foreground">{t('employee.stepPersonal')}</h3>
+                <div className={cn('flex min-w-0 flex-col gap-3.5 rounded-xl border border-border bg-card p-4 shadow-sm', isMobileWizard && step !== 0 && 'hidden')}>
+                    <div className="flex items-center gap-2 pb-1 border-b border-border/60">
+                      <div className="h-4 w-1 rounded-full bg-primary" />
+                      <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{t('employee.stepPersonal')}</h3>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="lastName" className="text-sm font-medium">{t('employee.lastName')}</Label>
-                        <Input id="lastName" value={lastName} onChange={e => setLastName(e.target.value)} className="h-10 transition-all focus:ring-2 focus:ring-primary/20" placeholder={t('employee.lastNamePlaceholder')} />
-                        {renderError('lastName')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="lastName" className="text-xs font-medium text-muted-foreground">{t('employee.lastName')}</Label>
+                            <Input id="lastName" value={lastName} onChange={e => setLastName(e.target.value)} className="h-10" placeholder={t('employee.lastNamePlaceholder')} />
+                            {renderError('lastName')}
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="firstName" className="text-xs font-medium text-muted-foreground">{t('employee.firstName')}</Label>
+                            <Input id="firstName" value={firstName} onChange={e => setFirstName(e.target.value)} className="h-10" placeholder={t('employee.firstNamePlaceholder')} />
+                            {renderError('firstName')}
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="firstName" className="text-sm font-medium">{t('employee.firstName')}</Label>
-                        <Input id="firstName" value={firstName} onChange={e => setFirstName(e.target.value)} className="h-10 transition-all focus:ring-2 focus:ring-primary/20" placeholder={t('employee.firstNamePlaceholder')} />
-                        {renderError('firstName')}
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.nationality')}</Label>
-                        <Select value={formData.nationality} onValueChange={value => handleChange('nationality', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.choose')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {nationalities.map(n => <SelectItem key={n.id} value={n.name}>{n.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                        {renderError('nationality')}
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.legalizationStatus')}</Label>
-                        <Select value={formData.legalizationStatus || 'Brak'} onValueChange={value => handleChange('legalizationStatus', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.choose')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {legalizationStatuses.map(status => (
-                                    <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {renderError('legalizationStatus')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.nationality')}</Label>
+                            <Select value={formData.nationality} onValueChange={value => handleChange('nationality', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.choose')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {nationalities.map(n => <SelectItem key={n.id} value={n.name}>{n.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {renderError('nationality')}
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.legalizationStatus')}</Label>
+                            <Select value={formData.legalizationStatus || 'Brak'} onValueChange={value => handleChange('legalizationStatus', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.choose')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {legalizationStatuses.map(status => (
+                                        <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {renderError('legalizationStatus')}
+                        </div>
                     </div>
                 </div>
 
                 {/* Panel 2: Zatrudnienie */}
-                <div className={cn('flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5', isMobileWizard && step !== 1 && 'hidden')}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-6 w-1 rounded-full bg-blue-500" />
-                      <h3 className="font-semibold text-foreground">{t('employee.stepEmployment')}</h3>
+                <div className={cn('flex min-w-0 flex-col gap-3.5 rounded-xl border border-border bg-card p-4 shadow-sm', isMobileWizard && step !== 1 && 'hidden')}>
+                    <div className="flex items-center gap-2 pb-1 border-b border-border/60">
+                      <div className="h-4 w-1 rounded-full bg-primary" />
+                      <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{t('employee.stepEmployment')}</h3>
                     </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.department')}</Label>
-                        <Select value={formData.department} onValueChange={value => handleChange('department', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.choose')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {departments.map(d => <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                        {renderError('department')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.department')}</Label>
+                            <Select value={formData.department} onValueChange={value => handleChange('department', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.choose')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {departments.map(d => <SelectItem key={d.id} value={d.name}>{d.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {renderError('department')}
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.jobTitle')}</Label>
+                            <Select value={formData.jobTitle} onValueChange={value => handleChange('jobTitle', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.choose')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {jobTitles.map(j => <SelectItem key={j.id} value={j.name}>{j.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {renderError('jobTitle')}
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.jobTitle')}</Label>
-                        <Select value={formData.jobTitle} onValueChange={value => handleChange('jobTitle', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.choose')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {jobTitles.map(j => <SelectItem key={j.id} value={j.name}>{j.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                        {renderError('jobTitle')}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.manager')}</Label>
+                            <Select value={formData.manager} onValueChange={value => handleChange('manager', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.choose')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {managers.map(m => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            {renderError('manager')}
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.hireDate')}</Label>
+                            <DatePickerInput
+                                value={formData.hireDate}
+                                onChange={(date) => handleChange('hireDate', date)}
+                                placeholder={t('common.selectDate')}
+                            />
+                            {renderError('hireDate')}
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.manager')}</Label>
-                        <Select value={formData.manager} onValueChange={value => handleChange('manager', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.choose')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {managers.map(m => <SelectItem key={m.id} value={m.name}>{m.name}</SelectItem>)}
-                            </SelectContent>
-                        </Select>
-                        {renderError('manager')}
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.hireDate')}</Label>
-                        <DatePickerInput
-                            value={formData.hireDate}
-                            onChange={(date) => handleChange('hireDate', date)}
-                            placeholder={t('common.selectDate')}
-                        />
-                        {renderError('hireDate')}
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.welderLicense')}</Label>
-                        <Select value={formData.welderLicense} onValueChange={value => handleChange('welderLicense', value)}>
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.hasLicence')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Tak">{t('employee.licenceYes')}</SelectItem>
-                                <SelectItem value="Nie">{t('employee.licenceNo')}</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.certScan')}</Label>
-                        <input
-                            ref={certInputRef}
-                            type="file"
-                            accept="image/*,.pdf"
-                            className="hidden"
-                            onChange={handleCertUpload}
-                        />
-                        {formData.certificateUrl ? (
-                            <div className="flex flex-col gap-2">
-                                <div className="flex gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.welderLicense')}</Label>
+                            <Select value={formData.welderLicense} onValueChange={value => handleChange('welderLicense', value)}>
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.hasLicence')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Tak">{t('employee.licenceYes')}</SelectItem>
+                                    <SelectItem value="Nie">{t('employee.licenceNo')}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.certScan')}</Label>
+                            <input
+                                ref={certInputRef}
+                                type="file"
+                                accept="image/*,.pdf"
+                                className="hidden"
+                                onChange={handleCertUpload}
+                            />
+                            {formData.certificateUrl ? (
+                                <div className="flex items-center gap-1.5">
                                     <a
                                         href={certificateViewUrl(formData.certificateUrl)}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex flex-1 items-center gap-2 rounded-lg border border-border p-3 hover:bg-muted/50 transition-colors"
+                                        className="flex h-10 flex-1 min-w-0 items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 hover:bg-muted transition-colors"
                                     >
-                                        <ImageIcon className="h-5 w-5 text-blue-500 shrink-0" />
-                                        <span className="text-sm text-blue-600 underline truncate">{t('employee.open')}</span>
+                                        <ImageIcon className="h-4 w-4 text-primary shrink-0" />
+                                        <span className="text-xs font-medium text-foreground truncate">{t('employee.open')}</span>
                                     </a>
-                                    <Button type="button" variant="outline" className="h-auto px-3 shrink-0" onClick={handleCertDownload} title={t('employee.download')}>
-                                        <Download className="h-5 w-5 text-green-600" />
+                                    <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={handleCertDownload} title={t('employee.download')}>
+                                        <Download className="h-4 w-4 text-primary" />
                                     </Button>
-                                </div>
-                                <div className="flex gap-2">
-                                    <Button type="button" variant="outline" size="sm" className="flex-1" onClick={() => certInputRef.current?.click()} disabled={isUploading}>
-                                        <Upload className="mr-2 h-4 w-4" />{t('employee.change')}
+                                    <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={() => certInputRef.current?.click()} disabled={isUploading} title={t('employee.change')}>
+                                        <Upload className="h-4 w-4" />
                                     </Button>
-                                    <Button type="button" variant="destructive" size="sm" onClick={handleCertDelete} disabled={isUploading}>
+                                    <Button type="button" variant="destructive" size="icon" className="h-10 w-10 shrink-0" onClick={handleCertDelete} disabled={isUploading}>
                                         <Trash2 className="h-4 w-4" />
                                     </Button>
                                 </div>
-                            </div>
-                        ) : (
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="w-full h-20 border-dashed flex flex-col gap-1"
-                                onClick={() => certInputRef.current?.click()}
-                                disabled={isUploading}
-                            >
-                                {isUploading ? (
-                                    <><Loader2 className="h-5 w-5 animate-spin" /><span className="text-xs">{t('employee.uploading')}</span></>
-                                ) : (
-                                    <><Upload className="h-5 w-5" /><span className="text-xs">{t('employee.addCertScan')}</span></>
-                                )}
-                            </Button>
-                        )}
+                            ) : (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="w-full h-10 border-dashed justify-center gap-2"
+                                    onClick={() => certInputRef.current?.click()}
+                                    disabled={isUploading}
+                                >
+                                    {isUploading ? (
+                                        <><Loader2 className="h-4 w-4 animate-spin" /><span className="text-xs">{t('employee.uploading')}</span></>
+                                    ) : (
+                                        <><Upload className="h-4 w-4" /><span className="text-xs">{t('employee.addCertScan')}</span></>
+                                    )}
+                                </Button>
+                            )}
+                        </div>
                     </div>
                 </div>
 
                 {/* Panel 3: Identyfikacja */}
-                <div className={cn('flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5', isMobileWizard && step !== 2 && 'hidden')}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-6 w-1 rounded-full bg-purple-500" />
-                      <h3 className="font-semibold text-foreground">{t('employee.identification')}</h3>
+                <div className={cn('flex min-w-0 flex-col gap-3.5 rounded-xl border border-border bg-card p-4 shadow-sm', isMobileWizard && step !== 2 && 'hidden')}>
+                    <div className="flex items-center gap-2 pb-1 border-b border-border/60">
+                      <div className="h-4 w-1 rounded-full bg-accent" />
+                      <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{t('employee.identification')}</h3>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="cardNumber" className="text-sm font-medium">{t('employee.cardNumberLong')}</Label>
-                        <Input id="cardNumber" value={formData.cardNumber} onChange={e => handleChange('cardNumber', e.target.value)} className="h-10" placeholder="0000" />
-                        {renderError('cardNumber')}
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="cardNumber" className="text-xs font-medium text-muted-foreground">{t('employee.cardNumberLong')}</Label>
+                            <Input id="cardNumber" value={formData.cardNumber} onChange={e => handleChange('cardNumber', e.target.value)} className="h-10" placeholder="0000" />
+                            {renderError('cardNumber')}
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="sealNumber" className="text-xs font-medium text-muted-foreground">{t('employee.stampNumber')}</Label>
+                            <Input id="sealNumber" value={formData.sealNumber} onChange={e => handleChange('sealNumber', e.target.value)} className="h-10" />
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="lockerNumber" className="text-sm font-medium">{t('employee.mainLocker')}</Label>
-                        <Input id="lockerNumber" value={formData.lockerNumber} onChange={e => handleChange('lockerNumber', e.target.value)} className="h-10" />
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="lockerNumber" className="text-xs font-medium text-muted-foreground">{t('employee.mainLocker')}</Label>
+                            <Input id="lockerNumber" value={formData.lockerNumber} onChange={e => handleChange('lockerNumber', e.target.value)} className="h-10" />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="departmentLockerNumber" className="text-xs font-medium text-muted-foreground">{t('employee.departmentLocker')}</Label>
+                            <Input id="departmentLockerNumber" value={formData.departmentLockerNumber} onChange={e => handleChange('departmentLockerNumber', e.target.value)} className="h-10" />
+                        </div>
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="lockerNumber2" className="text-sm font-medium">{t('employee.mainLocker2')}</Label>
-                        <Input id="lockerNumber2" value={formData.lockerNumber2 ?? ''} onChange={e => handleChange('lockerNumber2', e.target.value)} className="h-10" placeholder={t('common.optional')} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="lockerNumber3" className="text-sm font-medium">{t('employee.mainLocker3')}</Label>
-                        <Input id="lockerNumber3" value={formData.lockerNumber3 ?? ''} onChange={e => handleChange('lockerNumber3', e.target.value)} className="h-10" placeholder={t('common.optional')} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="departmentLockerNumber" className="text-sm font-medium">{t('employee.departmentLocker')}</Label>
-                        <Input id="departmentLockerNumber" value={formData.departmentLockerNumber} onChange={e => handleChange('departmentLockerNumber', e.target.value)} className="h-10" />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="sealNumber" className="text-sm font-medium">{t('employee.stampNumber')}</Label>
-                        <Input id="sealNumber" value={formData.sealNumber} onChange={e => handleChange('sealNumber', e.target.value)} className="h-10" />
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="lockerNumber2" className="text-xs font-medium text-muted-foreground">{t('employee.mainLocker2')}</Label>
+                            <Input id="lockerNumber2" value={formData.lockerNumber2 ?? ''} onChange={e => handleChange('lockerNumber2', e.target.value)} className="h-10" placeholder={t('common.optional')} />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label htmlFor="lockerNumber3" className="text-xs font-medium text-muted-foreground">{t('employee.mainLocker3')}</Label>
+                            <Input id="lockerNumber3" value={formData.lockerNumber3 ?? ''} onChange={e => handleChange('lockerNumber3', e.target.value)} className="h-10" placeholder={t('common.optional')} />
+                        </div>
                     </div>
                 </div>
 
                 {/* Panel 4: Planowanie — na mobile w trzecim kroku razem z identyfikacją */}
-                <div className={cn('flex min-w-0 flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5', isMobileWizard && step !== 2 && 'hidden')}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="h-6 w-1 rounded-full bg-orange-500" />
-                      <h3 className="font-semibold text-foreground">{t('employee.planning')}</h3>
+                <div className={cn('flex min-w-0 flex-col gap-3.5 rounded-xl border border-border bg-card p-4 shadow-sm', isMobileWizard && step !== 2 && 'hidden')}>
+                    <div className="flex items-center gap-2 pb-1 border-b border-border/60">
+                      <div className="h-4 w-1 rounded-full bg-accent" />
+                      <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">{t('employee.planning')}</h3>
                     </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.plannedTerminationShort')}</Label>
-                        <DatePickerInput value={formData.plannedTerminationDate} onChange={d => handleChange('plannedTerminationDate', d)} placeholder={t('common.selectDate')} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.vacationFrom')}</Label>
-                        <DatePickerInput value={formData.vacationStartDate} onChange={d => handleChange('vacationStartDate', d)} placeholder={t('employee.start')} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.vacationTo')}</Label>
-                        <DatePickerInput value={formData.vacationEndDate} onChange={d => handleChange('vacationEndDate', d)} placeholder={t('employee.end')} />
-                        {renderError('vacationEndDate')}
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.terminationDate')}</Label>
-                        <DatePickerInput value={formData.terminationDate} onChange={d => handleChange('terminationDate', d)} placeholder={t('common.selectDate')} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label className="text-sm font-medium">{t('employee.terminationReason')}</Label>
-                        <Select
-                            value={formData.terminationReason || NO_REASON}
-                            onValueChange={value => handleChange('terminationReason', value === NO_REASON ? undefined : value)}
-                        >
-                            <SelectTrigger className="h-10 transition-all">
-                                <SelectValue placeholder={t('employee.chooseReason')} />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value={NO_REASON}>{t('employee.noReason')}</SelectItem>
-                                {terminationReasons.map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
-                                {formData.terminationReason && !terminationReasons.some(r => r.name === formData.terminationReason) && (
-                                    <SelectItem value={formData.terminationReason}>{formData.terminationReason}</SelectItem>
-                                )}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    {(employee?.status === 'zwolniony' || formData.terminationDate) ? (
-                        <div className="space-y-2">
-                            <Label className="text-sm font-medium">{t('employee.daysWorked')}</Label>
-                            <Input 
-                                className="h-10 bg-muted/50 text-muted-foreground cursor-default" 
-                                readOnly 
-                                value={(() => {
-                                    const h = parseMaybeDate(formData.hireDate);
-                                    const term = parseMaybeDate(formData.terminationDate);
-                                    if (h && term) {
-                                        const days = Math.floor((term.getTime() - h.getTime()) / (1000 * 60 * 60 * 24));
-                                        return Math.max(0, days).toString();
-                                    }
-                                    return '';
-                                })()} 
-                            />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.vacationFrom')}</Label>
+                            <DatePickerInput value={formData.vacationStartDate} onChange={d => handleChange('vacationStartDate', d)} placeholder={t('employee.start')} />
                         </div>
-                    ) : null}
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.vacationTo')}</Label>
+                            <DatePickerInput value={formData.vacationEndDate} onChange={d => handleChange('vacationEndDate', d)} placeholder={t('employee.end')} />
+                            {renderError('vacationEndDate')}
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.plannedTerminationShort')}</Label>
+                            <DatePickerInput value={formData.plannedTerminationDate} onChange={d => handleChange('plannedTerminationDate', d)} placeholder={t('common.selectDate')} />
+                        </div>
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.terminationDate')}</Label>
+                            <DatePickerInput value={formData.terminationDate} onChange={d => handleChange('terminationDate', d)} placeholder={t('common.selectDate')} />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className={cn('space-y-1.5', !(employee?.status === 'zwolniony' || formData.terminationDate) && 'sm:col-span-2')}>
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.terminationReason')}</Label>
+                            <Select
+                                value={formData.terminationReason || NO_REASON}
+                                onValueChange={value => handleChange('terminationReason', value === NO_REASON ? undefined : value)}
+                            >
+                                <SelectTrigger className="h-10">
+                                    <SelectValue placeholder={t('employee.chooseReason')} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value={NO_REASON}>{t('employee.noReason')}</SelectItem>
+                                    {terminationReasons.map(r => <SelectItem key={r.id} value={r.name}>{r.name}</SelectItem>)}
+                                    {formData.terminationReason && !terminationReasons.some(r => r.name === formData.terminationReason) && (
+                                        <SelectItem value={formData.terminationReason}>{formData.terminationReason}</SelectItem>
+                                    )}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        {(employee?.status === 'zwolniony' || formData.terminationDate) ? (
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-medium text-muted-foreground">{t('employee.daysWorked')}</Label>
+                                <Input 
+                                    className="h-10 bg-muted/50 text-muted-foreground cursor-default tabular-nums" 
+                                    readOnly 
+                                    value={(() => {
+                                        const h = parseMaybeDate(formData.hireDate);
+                                        const term = parseMaybeDate(formData.terminationDate);
+                                        if (h && term) {
+                                            const days = Math.floor((term.getTime() - h.getTime()) / (1000 * 60 * 60 * 24));
+                                            return Math.max(0, days).toString();
+                                        }
+                                        return '';
+                                    })()} 
+                                />
+                            </div>
+                        ) : null}
+                    </div>
                     {isMobile && employee?.status === 'aktywny' && onTerminate && (
-                        <Button type="button" variant="outline" onClick={() => onTerminate(employee.id, employee.fullName)} className="mt-2 w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                        <Button type="button" variant="outline" onClick={() => onTerminate(employee.id, employee.fullName)} className="mt-1 w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
                             <UserX className="mr-2 h-4 w-4" />
                             {t('employee.terminateEmployee')}
                         </Button>
@@ -789,29 +825,29 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
 
                 {/* Footer Actions */}
                 {isMobile ? (
-                    <div className="sticky bottom-0 z-10 mt-auto -mx-4 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.3)] backdrop-blur-sm">
+                    <div className="sticky bottom-0 z-10 mt-auto -mx-4 border-t border-border bg-card/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md">
                         <div className="flex gap-2">
-                            <Button type="button" variant="outline" onClick={onCancel} className="h-12 flex-1">{t('common.cancel')}</Button>
+                            <Button type="button" variant="outline" onClick={onCancel} className="h-11 flex-1">{t('common.cancel')}</Button>
                             {isMobileWizard && step > 0 && (
-                                <Button type="button" variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} className="h-12 flex-1">
+                                <Button type="button" variant="outline" onClick={() => setStep((s) => Math.max(0, s - 1))} className="h-11 flex-1">
                                     <ArrowLeft className="mr-1 h-4 w-4" />
                                     {t('common.previous')}
                                 </Button>
                             )}
                             {isMobileWizard && step < STEPS.length - 1 ? (
-                                <Button type="button" onClick={handleNextStep} className="h-12 flex-1">
+                                <Button type="button" onClick={handleNextStep} className="h-11 flex-1">
                                     {t('common.next')}
                                     <ArrowRight className="ml-1 h-4 w-4" />
                                 </Button>
                             ) : (
-                                <Button type="submit" disabled={isMobileWizard && !isReadyToSubmit} className="h-12 flex-1 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
+                                <Button type="submit" disabled={isMobileWizard && !isReadyToSubmit} className="h-11 flex-1">
                                     {t('common.save')}
                                 </Button>
                             )}
                         </div>
                     </div>
                 ) : (
-                    <div className="sticky bottom-0 z-10 -mx-5 mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border bg-background px-5 py-4 shadow-[0_-8px_24px_-16px_rgba(0,0,0,0.3)] md:px-6">
+                    <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card/95 px-4 py-3 backdrop-blur-md">
                         <div>
                             {employee && employee.status === 'aktywny' && onTerminate && (
                                 <Button type="button" variant="ghost" onClick={() => onTerminate(employee.id, employee.fullName)} className="text-destructive hover:text-destructive hover:bg-destructive/10">
@@ -820,9 +856,9 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                                 </Button>
                             )}
                         </div>
-                        <div className="flex gap-3 ml-auto">
-                            <Button type="button" variant="outline" onClick={onCancel} className="h-11 px-6">{t('common.cancel')}</Button>
-                            <Button type="submit" className="h-11 px-10 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20">
+                        <div className="flex gap-2.5 ml-auto">
+                            <Button type="button" variant="outline" onClick={onCancel} className="h-10 px-5">{t('common.cancel')}</Button>
+                            <Button type="submit" className="h-10 px-7 font-semibold">
                                 {t('employee.saveChanges')}
                             </Button>
                         </div>
