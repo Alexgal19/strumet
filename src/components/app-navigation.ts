@@ -3,7 +3,7 @@ import {
   Users, BarChart3, CalendarClock, UserX, CalendarDays, Shirt,
   CreditCard, Fingerprint, FileWarning, Settings, LayoutDashboard,
   Mail, History, LayoutGrid, Car, NotebookPen, CalendarRange,
-  CalendarCheck, UserPlus, ArrowLeftRight,
+  CalendarCheck, UserPlus, ArrowLeftRight, FileSpreadsheet,
 } from 'lucide-react';
 import type { TranslationKey } from '@/lib/i18n';
 
@@ -53,6 +53,7 @@ export const NAV_SECTIONS: NavSection[] = [
     { href: '/karty-obiegowe', icon: CreditCard, label: 'nav.kartyObiegowe' },
     { href: '/odciski-palcow', icon: Fingerprint, label: 'nav.odciskiPalcow' },
     { href: '/brak-logowania', icon: FileWarning, label: 'nav.brakLogowania' },
+    { href: '/porownanie-enova', icon: FileSpreadsheet, label: 'nav.porownanieEnova' },
     { href: '/wydawanie-odziezy', icon: Shirt, label: 'nav.odziez' },
     { href: '/wydawanie-odziezy-nowi', icon: Shirt, label: 'nav.odziezNowi' },
   ] },

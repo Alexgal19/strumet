@@ -17,9 +17,11 @@ import settings from './settings';
 import email from './email';
 import importx from './importx';
 import dialogs from './dialogs';
+import enova from './enova';
 
 /** Każdy moduł daje prefiks klucza: t('nav.pulpit'), t('common.save'). */
 export const MESSAGE_MODULES = {
+  enova,
   dialogs,
   importx,
   email,
