@@ -40,6 +40,7 @@ export interface Employee {
   legalizationStatus?: string;
   welderLicense?: string;
   certificateUrl?: string; // URL do skanu certyfikatu spawacza w Firebase Storage
+  viberSent?: boolean; // Czy informację o zwolnieniu wysłano na Viber (brak/false → wiersz na liście zwolnionych miga na czerwono)
 }
 
 export interface ConfigItem {

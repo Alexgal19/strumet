@@ -10,7 +10,7 @@ import { Employee } from "@/lib/types"
 import { formatDate, parseMaybeDate, isOnVacation } from "@/lib/date"
 import { getStatusColor } from "@/lib/legalization-statuses"
 import { cn } from "@/lib/utils"
-import { Copy, RotateCcw, UserX } from "lucide-react"
+import { Copy, RotateCcw, UserX, Send, CheckCheck } from "lucide-react"
 import { isFormerEmployee } from "@/lib/employee-status"
 import { getEmployeeNameParts } from "@/lib/person-name"
 import { EmployeeRowActions } from "./employee-actions"
@@ -34,6 +34,7 @@ interface GetColumnsProps {
   onEdit: (employee: Employee) => void
   onTerminate?: (employee: Employee) => void
   onRestore?: (employee: Employee) => void
+  onToggleViberSent?: (employee: Employee) => void
   onDelete: (employee: Employee) => void
   onLegalizationEmail?: (employee: Employee) => void
   onAbsenceEmail?: (employee: Employee) => void
@@ -62,6 +63,7 @@ export function getColumns({
   onEdit,
   onTerminate,
   onRestore,
+  onToggleViberSent,
   onDelete,
   onLegalizationEmail,
   onAbsenceEmail,
@@ -303,6 +305,31 @@ export function getColumns({
                   <RotateCcw className="h-4 w-4" />
                   <span>{t('common.restore')}</span>
                 </Button>
+              )}
+              {onToggleViberSent && isFormerEmployee(employee) && (
+                employee.viberSent ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 px-2.5 border-emerald-500/50 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-800 dark:text-emerald-400"
+                    title={t('employee.viberUndoHint')}
+                    onClick={() => onToggleViberSent(employee)}
+                  >
+                    <CheckCheck className="h-4 w-4" />
+                    <span>{t('employee.viberSent')}</span>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 px-2.5 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    title={t('employee.viberMarkSentHint')}
+                    onClick={() => onToggleViberSent(employee)}
+                  >
+                    <Send className="h-4 w-4" />
+                    <span>{t('employee.viberNotSent')}</span>
+                  </Button>
+                )
               )}
               {onToggleAbsenceToday && (
                 <Button

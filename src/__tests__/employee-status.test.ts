@@ -1,4 +1,4 @@
-import { getEffectiveTerminationDate, withEffectiveTerminationDate, getRestoreUpdates, isActiveEmployee, isFormerEmployee } from '@/lib/employee-status';
+import { getEffectiveTerminationDate, withEffectiveTerminationDate, getRestoreUpdates, isActiveEmployee, isFormerEmployee, needsViberNotice } from '@/lib/employee-status';
 import type { Employee } from '@/lib/types';
 
 describe('getEffectiveTerminationDate', () => {
@@ -42,6 +42,7 @@ describe('getRestoreUpdates', () => {
       status: 'aktywny',
       terminationDate: null,
       terminationReason: null,
+      viberSent: null,
       status_fullName: 'aktywny_kowalski jan',
     });
   });
@@ -57,5 +58,27 @@ describe('getRestoreUpdates', () => {
     const e = emp({ plannedTerminationDate: '2026-10-10' });
     expect('plannedTerminationDate' in getRestoreUpdates(e, today)).toBe(false);
     expect(isActiveEmployee(apply(e), today)).toBe(true);
+  });
+});
+
+describe('needsViberNotice', () => {
+  const today = new Date(2026, 11, 7);
+  const emp = (over: Partial<Employee>) => ({ id: 'x', fullName: 'Kowalski Jan', status: 'aktywny', ...over }) as Employee;
+
+  it('zwolniony bez wysyłki na Viber — wymaga uwagi', () => {
+    expect(needsViberNotice(emp({ status: 'zwolniony' }), today)).toBe(true);
+    expect(needsViberNotice(emp({ status: 'zwolniony', viberSent: false }), today)).toBe(true);
+  });
+
+  it('po wysłaniu na Viber — już nie', () => {
+    expect(needsViberNotice(emp({ status: 'zwolniony', viberSent: true }), today)).toBe(false);
+  });
+
+  it('minęła planowana data zwolnienia — też wymaga uwagi', () => {
+    expect(needsViberNotice(emp({ plannedTerminationDate: '2026-12-01' }), today)).toBe(true);
+  });
+
+  it('aktywny pracownik — nie', () => {
+    expect(needsViberNotice(emp({}), today)).toBe(false);
   });
 });

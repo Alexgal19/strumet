@@ -9,9 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Calendar as CalendarIcon, Trash2, UserX, ClipboardCopy, Shirt, ArrowLeft, ArrowRight, CalendarOff, X, Upload, ImageIcon, Loader2, Download } from 'lucide-react';
+import { Calendar as CalendarIcon, Trash2, UserX, ClipboardCopy, Shirt, ArrowLeft, ArrowRight, CalendarOff, X, Upload, ImageIcon, Loader2, Download, Send, CheckCheck } from 'lucide-react';
 import { format as formatFns } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { isFormerEmployee } from '@/lib/employee-status';
 import type { Employee, AllConfig, ClothingIssuance } from '@/lib/types';
 import { Separator } from './ui/separator';
 import { formatDate, parseMaybeDate, vacationIsOver } from '@/lib/date';
@@ -106,6 +107,7 @@ const getInitialFormData = (employee: Employee | null): Omit<Employee, 'id' | 's
             terminationReason: employee.terminationReason,
             welderLicense: employee.welderLicense || 'Nie',
             certificateUrl: employee.certificateUrl,
+            viberSent: employee.viberSent,
         };
     }
     return {
@@ -813,6 +815,26 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                             </div>
                         ) : null}
                     </div>
+                    {employee && isFormerEmployee(employee) && (
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-medium text-muted-foreground">{t('employee.viberLabel')}</Label>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className={cn(
+                                    'h-10 w-full justify-start gap-2 font-semibold',
+                                    formData.viberSent
+                                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-800 dark:text-emerald-400'
+                                        : 'animate-viber-blink border-destructive/50 text-destructive hover:text-destructive'
+                                )}
+                                title={formData.viberSent ? t('employee.viberUndoHint') : t('employee.viberMarkSentHint')}
+                                onClick={() => setFormData(prev => ({ ...prev, viberSent: !prev.viberSent }))}
+                            >
+                                {formData.viberSent ? <CheckCheck className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+                                {formData.viberSent ? t('employee.viberSent') : t('employee.viberNotSent')}
+                            </Button>
+                        </div>
+                    )}
                     {isMobile && employee?.status === 'aktywny' && onTerminate && (
                         <Button type="button" variant="outline" onClick={() => onTerminate(employee.id, employee.fullName)} className="mt-1 w-full border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive">
                             <UserX className="mr-2 h-4 w-4" />

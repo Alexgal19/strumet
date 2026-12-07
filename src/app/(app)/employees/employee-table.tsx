@@ -47,6 +47,7 @@ import {
 import { Employee, AllConfig } from "@/lib/types"
 import { excelLikeMatch } from "@/lib/search"
 import { isOnVacation } from "@/lib/date"
+import { isFormerEmployee } from "@/lib/employee-status"
 import { useAppContext } from "@/context/app-context"
 import { DataTableToolbar } from "./data-table-toolbar"
 import { getColumns } from "./columns"
@@ -66,6 +67,7 @@ interface EmployeeTableProps {
   onEdit: (employee: Employee) => void
   onTerminate?: (employee: Employee) => void
   onRestore?: (employee: Employee) => void
+  onToggleViberSent?: (employee: Employee) => void
   onDelete: (employee: Employee) => void
   onLegalizationEmail?: (employee: Employee) => void
   onAbsenceEmail?: (employee: Employee) => void
@@ -83,6 +85,7 @@ export function EmployeeTable({
   onEdit,
   onTerminate,
   onRestore,
+  onToggleViberSent,
   onDelete,
   onLegalizationEmail,
   onAbsenceEmail,
@@ -149,6 +152,7 @@ export function EmployeeTable({
         onEdit,
         onTerminate,
         onRestore,
+        onToggleViberSent,
         onDelete,
         onLegalizationEmail,
         onAbsenceEmail,
@@ -162,7 +166,7 @@ export function EmployeeTable({
         status: tableStatus,
         t,
       }),
-    [t, onEdit, onTerminate, onRestore, onDelete, onLegalizationEmail, onAbsenceEmail, onDuplicate, handleToggleAbsenceToday, absentTodayMap, tableStatus]
+    [t, onEdit, onTerminate, onRestore, onToggleViberSent, onDelete, onLegalizationEmail, onAbsenceEmail, onDuplicate, handleToggleAbsenceToday, absentTodayMap, tableStatus]
   )
 
   const table = useReactTable({
@@ -381,6 +385,7 @@ export function EmployeeTable({
                     onEdit={() => onEdit(employee)}
                     onTerminate={onTerminate ? () => onTerminate(employee) : undefined}
                     onRestore={onRestore ? () => onRestore(employee) : undefined}
+                    onToggleViberSent={onToggleViberSent && isFormerEmployee(employee) ? () => onToggleViberSent(employee) : undefined}
                     onDeletePermanently={() => onDelete(employee)}
                     onLegalizationEmail={onLegalizationEmail ? () => onLegalizationEmail(employee) : undefined}
                     onAbsenceEmail={onAbsenceEmail ? () => onAbsenceEmail(employee) : undefined}
@@ -525,6 +530,10 @@ export function EmployeeTable({
                   // Pracownik na urlopie — wiersz pulsuje na różowo (nie znika z listy)
                   if (tableStatus === 'aktywny' && isOnVacation(row.original.vacationStartDate, row.original.vacationEndDate)) {
                     rowClassName = cn(rowClassName, 'animate-vacation-blink');
+                  }
+                  // Zwolniony: miga na czerwono, dopóki nie wysłano informacji na Viber; potem stale zielony
+                  if (onToggleViberSent && isFormerEmployee(row.original)) {
+                    rowClassName = cn(rowClassName, row.original.viberSent ? '!bg-emerald-500/15 hover:!bg-emerald-500/25' : 'animate-viber-blink');
                   }
 
                   return (

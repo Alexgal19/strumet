@@ -13,7 +13,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Trash2, Printer, MoreHorizontal } from 'lucide-react';
+import { RotateCcw, Trash2, Printer, MoreHorizontal, CheckCheck } from 'lucide-react';
 import type { Employee, ClothingIssuance } from '@/lib/types';
 import { ClothingIssuancePrintForm } from '@/components/clothing-issuance-print-form';
 import { PageHeader } from '@/components/page-header';
@@ -48,7 +48,7 @@ const exportColumns = [
 ];
 
 export default function ZwolnieniPage() {
-  const { config, isLoading: isContextLoading, handleRestoreEmployee, handleDeleteAllEmployees, handleRestoreAllTerminatedEmployees, handleDeleteEmployeePermanently, handleSaveEmployee } = useAppContext();
+  const { config, isLoading: isContextLoading, handleRestoreEmployee, handleDeleteAllEmployees, handleRestoreAllTerminatedEmployees, handleDeleteEmployeePermanently, handleSaveEmployee, handleSetViberSent } = useAppContext();
   const { t } = useI18n();
   const { employees: terminatedEmployees, isLoading: isEmployeesLoading } = useEmployees('zwolniony');
   const isMobile = useIsMobile();
@@ -83,6 +83,15 @@ export default function ZwolnieniPage() {
     await handleDeleteEmployeePermanently(id);
   };
 
+  const handleToggleViberSent = React.useCallback((employee: Employee) => {
+    void handleSetViberSent([employee.id], !employee.viberSent);
+  }, [handleSetViberSent]);
+
+  const viberPendingIds = React.useMemo(
+    () => terminatedEmployees.filter(e => !e.viberSent).map(e => e.id),
+    [terminatedEmployees]
+  );
+
   const handleEditEmployee = (employee: Employee) => {
     setEditingEmployee(employee);
   };
@@ -114,6 +123,32 @@ export default function ZwolnieniPage() {
               </div>
 
               <div className="my-1 h-px bg-border" />
+
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start h-9 text-emerald-700 hover:text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-400"
+                    disabled={viberPendingIds.length === 0}
+                    onClick={() => setIsMoreOpen(false)}
+                  >
+                    <CheckCheck className="mr-2 h-4 w-4" />
+                    {t('employee.viberMarkAll')}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t('employee.viberMarkAllDesc', { count: viberPendingIds.length })}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => handleSetViberSent(viberPendingIds, true)}>{t('employee.continue')}</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
 
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -172,6 +207,7 @@ export default function ZwolnieniPage() {
             handleEditEmployee(employee);
           }}
           onRestore={setRestoringEmployee}
+          onToggleViberSent={handleToggleViberSent}
           onDelete={setDeletingEmployee}
           onLegalizationEmail={setLegalizationEmployee}
           exportColumns={exportColumns}

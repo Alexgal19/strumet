@@ -269,6 +269,15 @@
     animation: absence-blink 1.4s ease-in-out infinite;
   }
 
+  /* Zwolniony, a informacja nie wysłana na Viber — wiersz miga na czerwono */
+  @keyframes viber-blink {
+    0%, 100% { background-color: hsl(var(--destructive) / 0.06); }
+    50% { background-color: hsl(var(--destructive) / 0.32); }
+  }
+  .animate-viber-blink {
+    animation: viber-blink 1.4s ease-in-out infinite;
+  }
+
   /* Żółta pulsacja karty po zmianie zapotrzebowania (3 × 0.9s) */
   @keyframes demand-flash {
     0%, 100% { border-color: hsl(var(--border)); box-shadow: 0 0 0 0 hsl(var(--chart-4) / 0); }
@@ -314,6 +323,10 @@
     .animate-vacation-blink,
     .animate-absence-blink {
       animation: none !important;
+    }
+    .animate-viber-blink {
+      animation: none !important;
+      background-color: hsl(var(--destructive) / 0.22) !important;
     }
   }
 

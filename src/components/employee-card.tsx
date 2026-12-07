@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  MoreHorizontal, Edit, UserX, RotateCcw, Trash2, Briefcase, Mail, CalendarX,
+  MoreHorizontal, Edit, UserX, RotateCcw, Trash2, Briefcase, Mail, CalendarX, Send, CheckCheck,
 } from "lucide-react";
 import type { Employee } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -59,6 +59,7 @@ interface EmployeeCardProps {
   onEdit?: () => void;
   onTerminate?: () => void;
   onRestore?: () => void;
+  onToggleViberSent?: () => void;
   onDeletePermanently?: () => void;
   onLegalizationEmail?: () => void;
   onAbsenceEmail?: () => void;
@@ -71,6 +72,7 @@ export const EmployeeCard = React.memo(function EmployeeCard({
   onEdit,
   onTerminate,
   onRestore,
+  onToggleViberSent,
   onDeletePermanently,
   onLegalizationEmail,
   onAbsenceEmail,
@@ -210,7 +212,8 @@ export const EmployeeCard = React.memo(function EmployeeCard({
         onTouchCancel={handleTouchEnd}
         className={cn(
           'relative z-10 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 bg-card p-3.5 transition-colors cursor-pointer hover:bg-muted/30',
-          onVacation && 'animate-vacation-blink'
+          onVacation && 'animate-vacation-blink',
+          onToggleViberSent && (employee.viberSent ? '!bg-emerald-500/15' : 'animate-viber-blink')
         )}
         style={{
           transform: `translateX(${x}px)`,
@@ -318,6 +321,17 @@ export const EmployeeCard = React.memo(function EmployeeCard({
               <DropdownMenuItem onSelect={onRestore}>
                 <RotateCcw className="h-4 w-4" />{t('common.restore')}
               </DropdownMenuItem>
+            )}
+            {onToggleViberSent && (
+              employee.viberSent ? (
+                <DropdownMenuItem onSelect={onToggleViberSent} className="text-emerald-700 dark:text-emerald-400">
+                  <CheckCheck className="h-4 w-4" />{t('employee.viberSent')}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem onSelect={onToggleViberSent} className="text-destructive">
+                  <Send className="h-4 w-4" />{t('employee.viberNotSent')}
+                </DropdownMenuItem>
+              )
             )}
             {onTerminate && (
               <DropdownMenuItem onSelect={onTerminate} className="text-destructive">

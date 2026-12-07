@@ -182,6 +182,8 @@ interface AppContextType {
     handleUpdateContractEndDates: (updates: { fullName: string; contractEndDate: string }[]) => Promise<void>;
     handleDeleteAllEmployees: () => Promise<void>;
     handleRestoreAllTerminatedEmployees: () => Promise<void>;
+    /** Ustawia status „wysłano na Viber” dla zwolnionych (jednego lub wielu) — wiersz przestaje migać. */
+    handleSetViberSent: (employeeIds: string[], sent: boolean) => Promise<boolean>;
     addConfigItems: (configType: ConfigType, items: string[]) => Promise<void>;
     updateConfigItem: (configType: ConfigType, itemId: string, newName: string) => Promise<void>;
     removeConfigItem: (configType: ConfigType, itemId: string) => Promise<void>;
@@ -813,6 +815,29 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 setEmployees(prev => prev.map(e => (e.id === employeeId ? previous : e)));
             }
             toast({ variant: 'destructive', title: tr('common.error'), description: tr('toasts.employeeRestoreFailed') });
+            return false;
+        }
+    }, [services, toast, logAudit, employees]);
+
+    const handleSetViberSent = useCallback(async (employeeIds: string[], sent: boolean): Promise<boolean> => {
+        if (!services || employeeIds.length === 0) return false;
+        const { db } = services;
+        const ids = new Set(employeeIds);
+        const previous = employees.filter(e => ids.has(e.id));
+        // Optimistic update: wiersz od razu przestaje migać / znów miga
+        setEmployees(prev => prev.map(e => (ids.has(e.id) ? { ...e, viberSent: sent } : e)));
+        try {
+            const updates: Record<string, boolean> = {};
+            for (const id of ids) updates[`/employees/${id}/viberSent`] = sent;
+            await update(ref(db), updates);
+            const names = previous.map(e => e.fullName).join(', ');
+            void logAudit(sent ? 'Wysłano na Viber' : 'Cofnięto: wysłano na Viber', ids.size === 1 ? names : `${ids.size} pracowników`);
+            return true;
+        } catch (error) {
+            console.error('[handleSetViberSent] Error:', error);
+            const byId = new Map(previous.map(e => [e.id, e]));
+            setEmployees(prev => prev.map(e => byId.get(e.id) ?? e));
+            toast({ variant: 'destructive', title: tr('common.error'), description: tr('toasts.viberUpdateFailed') });
             return false;
         }
     }, [services, toast, logAudit, employees]);
@@ -1469,6 +1494,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handleUpdateContractEndDates,
         handleDeleteAllEmployees,
         handleRestoreAllTerminatedEmployees,
+        handleSetViberSent,
         addConfigItems,
         updateConfigItem,
         removeConfigItem,
