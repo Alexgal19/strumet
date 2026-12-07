@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { compareWithEnova, nameSimilarity, parseEnovaSheets, type EnovaPerson, type StrumetPerson } from './enova-compare';
+import {
+  compareWithEnova, enovaPeople, mondayOfIsoWeek, nameSimilarity, parseEnovaSheets, readEnovaWorkbook,
+  type EnovaPerson, type StrumetPerson,
+} from './enova-compare';
 
 const e = (name: string, extra: Partial<EnovaPerson> = {}): EnovaPerson => ({
   name, group: 'pracuja', sheet: 'Pracują', row: 7, ...extra,
@@ -65,5 +68,47 @@ describe('parseEnovaSheets', () => {
     expect(people).toHaveLength(2);
     expect(people[0]).toMatchObject({ name: 'Kowalski Jan', group: 'pracuja', row: 7, contractTo: '2026-12-31', client: 'Firma' });
     expect(people[1]).toMatchObject({ name: 'Nowak Piotr', group: 'umowa', contractTo: '2026-12-01' });
+  });
+});
+
+describe('readEnovaWorkbook (original ENOVA file)', () => {
+  const header = ['Tydzień', 'Koordynator', 'Nazwisko Imię', 'Zakład / Klient', 'Obywatelstwo', 'Umowa Od', 'Umowa Do', 'Przerwa Od', 'Przerwa Do'];
+  const rows: unknown[][] = [
+    ['Raport'],
+    [],
+    header,
+    [48, 'Koordynator A', 'Stary Tydzien', 'X', 'UA', null, new Date(2026, 11, 31), null, null],
+    [49, 'Koordynator A', 'Kowalski Jan', 'X', 'PL', null, new Date(2026, 11, 31), null, null],
+    [49, 'Koordynator A', 'Nowak Piotr', 'X', 'PL', null, new Date(2026, 11, 31), new Date(2026, 10, 1), null],
+    [49, 'Koordynator A', 'Wygasly Adam', 'X', 'PL', null, new Date(2026, 11, 1), null, null],
+    [49, 'Koordynator B', 'Obcy Pracownik', 'X', 'UA', null, null, null, null],
+    [49, 'Koordynator A, Koordynator B', 'Wspolny Pracownik', 'X', 'UA', null, null, null, null],
+  ];
+
+  it('takes the last week, lists single coordinators and splits into groups', () => {
+    const wb = readEnovaWorkbook([{ name: '2026', rows }]);
+    expect(wb.kind).toBe('source');
+    if (wb.kind !== 'source') return;
+    expect(wb.week).toBe(49);
+    expect(wb.reportDate).toBe('2026-12-07');
+    expect(wb.coordinators.map(c => [c.name, c.count])).toEqual([['Koordynator A', 3], ['Koordynator B', 1]]);
+
+    const people = enovaPeople(wb, wb.coordinators[0].key);
+    expect(people.map(p => [p.name, p.group, p.row])).toEqual([
+      ['Kowalski Jan', 'pracuja', 5],
+      ['Nowak Piotr', 'przerwa', 6],
+      ['Wygasly Adam', 'umowa', 7],
+    ]);
+    expect(enovaPeople(wb)).toEqual([]);
+  });
+
+  it('falls back to the report layout', () => {
+    const wb = readEnovaWorkbook([{ name: 'Pracują', rows: [[], ['Nazwisko Imię'], ['Kowalski Jan']] }]);
+    expect(wb).toEqual({ kind: 'report', people: [expect.objectContaining({ name: 'Kowalski Jan', group: 'pracuja' })] });
+  });
+
+  it('computes Monday of an ISO week', () => {
+    expect(mondayOfIsoWeek(2026, 50)).toBe('2026-12-07');
+    expect(mondayOfIsoWeek(2026, 1)).toBe('2025-12-29');
   });
 });

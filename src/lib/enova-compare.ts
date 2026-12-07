@@ -151,6 +151,156 @@ function groupOfSheet(sheet: string): EnovaGroup {
   return 'inne';
 }
 
+export interface EnovaSheet {
+  name: string;
+  rows: unknown[][];
+}
+
+export interface EnovaSourceEntry extends Omit<EnovaPerson, 'group'> {
+  coordinators: string[]; // znormalizowane nazwiska koordynatorów z komórki
+}
+
+/** Plik ENOVA wczytany do porównania. */
+export type EnovaWorkbook =
+  | { kind: 'report'; people: EnovaPerson[] }
+  | {
+      kind: 'source';
+      sheet: string;
+      week: number;
+      reportDate: string; // yyyy-MM-dd
+      /** Koordynatorzy (pojedynczy w komórce) z ostatniego tygodnia z liczbą osób. */
+      coordinators: { name: string; key: string; count: number }[];
+      entries: EnovaSourceEntry[]; // wiersze z ostatniego tygodnia
+    };
+
+const coordinatorParts = (v: unknown) =>
+  String(v ?? '')
+    .split(/[,;]/)
+    .map(normHeader)
+    .filter(Boolean);
+
+const toInt = (v: unknown): number | null => {
+  if (typeof v === 'number' && Number.isInteger(v)) return v;
+  if (typeof v === 'string' && /^\s*\d+\s*$/.test(v)) return Number(v);
+  return null;
+};
+
+/** Poniedziałek tygodnia ISO (jak date.fromisocalendar(year, week, 1) w Pythonie). */
+export function mondayOfIsoWeek(year: number, week: number): string {
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const monday1 = new Date(jan4.getTime() - ((jan4.getUTCDay() + 6) % 7) * 86400000);
+  return new Date(monday1.getTime() + (week - 1) * 7 * 86400000).toISOString().slice(0, 10);
+}
+
+/**
+ * Oryginalny plik ENOVA (arkusz z kolumnami „Tydzień”, „Koordynator”, „Umowa Do”) – ta sama logika
+ * co w aplikacji Raport ENOVA: ostatni tydzień (MAX), osoby wybranego koordynatora, grupy
+ * Przerwa → Umowa wygasła → Pracują. Data raportu = poniedziałek tygodnia ISO N+1.
+ */
+function readSourceSheet(sheet: EnovaSheet): EnovaWorkbook | null {
+  const { rows } = sheet;
+  const headerIdx = rows.slice(0, 30).findIndex(r => {
+    const keys = (r ?? []).map(normHeader);
+    return keys.includes('tydzien') && keys.includes('umowa do');
+  });
+  if (headerIdx < 0) return null;
+  const header = (rows[headerIdx] ?? []).map(normHeader);
+  const col = (pred: (h: string) => boolean) => header.findIndex(pred);
+  const cWeek = col(h => h === 'tydzien');
+  const cCoord = col(h => h.includes('koord') || h.includes('coord'));
+  const cName = col(h => h.includes('nazwisko') || h.includes('imie'));
+  if (cCoord < 0 || cName < 0) return null;
+  const cClient = col(h => h.includes('zaklad') || h.includes('klient'));
+  const cNat = col(h => h.includes('obywatel') || h.includes('narodow'));
+  const cContract = col(h => h === 'umowa do');
+  const cBreakFrom = col(h => h === 'przerwa od');
+  const cBreakTo = col(h => h === 'przerwa do');
+
+  const data = rows
+    .map((r, i) => ({ r: r ?? [], row: i + 1 }))
+    .slice(headerIdx + 1)
+    .filter(({ r }) => r.some(hasValue));
+  // reduce zamiast Math.max(...): plik ENOVA ma dziesiątki tysięcy wierszy (limit stosu).
+  const week = data.reduce((max, { r }) => Math.max(max, toInt(r[cWeek]) ?? -1), -1);
+  if (week < 0) return null;
+  const yearMatch = /\d{4}/.exec(sheet.name);
+  const year = yearMatch ? Number(yearMatch[0]) : new Date().getFullYear();
+
+  const counts = new Map<string, { name: string; key: string; count: number }>();
+  const entries: EnovaSourceEntry[] = [];
+  data
+    .filter(({ r }) => toInt(r[cWeek]) === week)
+    .forEach(({ r, row }) => {
+      const coordinators = coordinatorParts(r[cCoord]);
+      if (coordinators.length === 1) {
+        const c = counts.get(coordinators[0]) ?? { name: String(r[cCoord]).trim(), key: coordinators[0], count: 0 };
+        c.count++;
+        counts.set(coordinators[0], c);
+      }
+      const name = String(r[cName] ?? '').replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      const str = (c: number) => (c >= 0 && hasValue(r[c]) ? String(r[c]).trim() : undefined);
+      entries.push({
+        name,
+        sheet: sheet.name,
+        row,
+        coordinators,
+        client: str(cClient),
+        nationality: str(cNat),
+        contractTo: toIsoDate(r[cContract]),
+        // „Przerwa” liczy się po samej obecności wartości (jak w Raport ENOVA), także gdy to nie data.
+        breakFrom: cBreakFrom >= 0 ? (toIsoDate(r[cBreakFrom]) ?? str(cBreakFrom)) : undefined,
+        breakTo: cBreakTo >= 0 ? (toIsoDate(r[cBreakTo]) ?? str(cBreakTo)) : undefined,
+      });
+    });
+
+  return {
+    kind: 'source',
+    sheet: sheet.name,
+    week,
+    reportDate: mondayOfIsoWeek(year, week + 1),
+    coordinators: [...counts.values()].sort((a, b) => a.name.localeCompare(b.name, 'pl')),
+    entries,
+  };
+}
+
+/** Rozpoznaje plik: oryginalny ENOVA (z koordynatorami) albo wynik aplikacji Raport ENOVA. */
+export function readEnovaWorkbook(sheets: EnovaSheet[]): EnovaWorkbook {
+  // Wynik Raport ENOVA ma arkusze Pracują / Przerwa / Umowa wygasła (i też kolumnę Koordynator).
+  if (sheets.some(s => groupOfSheet(s.name) !== 'inne')) {
+    return { kind: 'report', people: parseEnovaSheets(sheets) };
+  }
+  for (const sheet of sheets) {
+    const source = readSourceSheet(sheet);
+    if (source) return source;
+  }
+  return { kind: 'report', people: parseEnovaSheets(sheets) };
+}
+
+/** Osoby z pliku do porównania; dla oryginalnego pliku – tylko wybrany koordynator (dokładnie, sam w komórce). */
+export function enovaPeople(wb: EnovaWorkbook, coordinatorKey?: string): EnovaPerson[] {
+  if (wb.kind === 'report') return wb.people;
+  if (!coordinatorKey) return [];
+  return wb.entries
+    .filter(e => e.coordinators.length === 1 && e.coordinators[0] === coordinatorKey)
+    .map((e): EnovaPerson => ({
+      name: e.name,
+      sheet: e.sheet,
+      row: e.row,
+      client: e.client,
+      nationality: e.nationality,
+      contractTo: e.contractTo,
+      breakFrom: e.breakFrom,
+      breakTo: e.breakTo,
+      group:
+        e.breakFrom || e.breakTo
+          ? 'przerwa'
+          : e.contractTo && e.contractTo < wb.reportDate
+            ? 'umowa'
+            : 'pracuja',
+    }));
+}
+
 /**
  * Czyta osoby ze wszystkich arkuszy (wiersze jako tablice wartości, jak XLSX sheet_to_json z header:1).
  * Nagłówek: pierwszy wiersz (w pierwszych 30), w którym jest kolumna z „nazwisko”.
