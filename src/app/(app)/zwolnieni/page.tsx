@@ -33,6 +33,7 @@ import { useI18n, rich } from '@/lib/i18n';
 import { EmployeeTable } from '../employees/employee-table';
 import { ExcelExportButton } from '@/components/excel-export-button';
 import { EmployeeForm } from '@/components/employee-form';
+import { EmployeeTimeline } from '@/components/employee-timeline';
 import { LegalizationEmailDialog } from '@/components/legalization-email-dialog';
 
 const exportColumns = [
@@ -311,6 +312,12 @@ export default function ZwolnieniPage() {
           />
         );
 
+        const timeline = (
+          <div className="mt-6">
+            <EmployeeTimeline employee={editingEmployee} />
+          </div>
+        );
+
         if (isMobile) {
           return (
             <Sheet open={!!editingEmployee} onOpenChange={(open) => !open && setEditingEmployee(null)}>
@@ -325,6 +332,7 @@ export default function ZwolnieniPage() {
                 </SheetHeader>
                 <div className="flex-1 min-h-0 overflow-y-auto p-3.5 custom-scrollbar">
                   {form}
+                  {timeline}
                 </div>
               </SheetContent>
             </Sheet>
@@ -341,6 +349,7 @@ export default function ZwolnieniPage() {
               </DialogHeader>
               <div className="min-h-0 flex-grow overflow-y-auto p-5 custom-scrollbar">
                 {form}
+                {timeline}
               </div>
             </DialogContent>
           </Dialog>

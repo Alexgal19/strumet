@@ -46,6 +46,7 @@ import type {
     Car,
     Note,
 } from '@/lib/types';
+import type { TransferRecord } from '@/lib/przyjecia-historia';
 
 
 const STORAGE_KEYS = {
@@ -63,6 +64,7 @@ const STORAGE_KEYS = {
   emailTemplates: 'strumet_emailTemplates',
   emailLogs: 'strumet_emailLogs',
   notes: 'strumet_notes',
+  transfers: 'strumet_transfers',
 };
 
 const loadFromStorage = (key: string): any | null => {
@@ -162,6 +164,8 @@ interface AppContextType {
     circulationCards: CirculationCard[];
     clothingIssuances: ClothingIssuance[];
     fingerprintAppointments: FingerprintAppointment[];
+    /** Dziennik zmian działu i stanowiska (ścieżka `transfery`). */
+    transfers: TransferRecord[];
     emailTemplates: EmailTemplate[];
     emailLogs: EmailLog[];
     notes: Note[];
@@ -246,6 +250,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [circulationCards, setCirculationCards] = useState<CirculationCard[]>([]);
     const [clothingIssuances, setClothingIssuances] = useState<ClothingIssuance[]>([]);
     const [fingerprintAppointments, setFingerprintAppointments] = useState<FingerprintAppointment[]>([]);
+    const [transfers, setTransfers] = useState<TransferRecord[]>([]);
     const [emailTemplates, setEmailTemplates] = useState<EmailTemplate[]>([]);
     const [emailLogs, setEmailLogs] = useState<EmailLog[]>([]);
     const [notes, setNotes] = useState<Note[]>([]);
@@ -345,6 +350,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setCirculationCards([]);
             setClothingIssuances([]);
             setFingerprintAppointments([]);
+            setTransfers([]);
             if (authInitializedRef.current) {
                 setIsLoading(false);
             }
@@ -387,6 +393,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         if (cachedCirculationCards) setCirculationCards(cachedCirculationCards);
         if (cachedClothingIssuances) setClothingIssuances(cachedClothingIssuances);
         if (cachedFingerprintAppointments) setFingerprintAppointments(cachedFingerprintAppointments);
+        const cachedTransfers = loadFromStorage(STORAGE_KEYS.transfers);
+        if (cachedTransfers) setTransfers(cachedTransfers);
         const cachedEmailTemplates = loadFromStorage(STORAGE_KEYS.emailTemplates);
         const cachedEmailLogs = loadFromStorage(STORAGE_KEYS.emailLogs);
         if (cachedEmailTemplates) setEmailTemplates(cachedEmailTemplates);
@@ -543,6 +551,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     setFingerprintAppointments(arr);
                     saveToStorage(STORAGE_KEYS.fingerprintAppointments, arr);
                     dataLoadedRef.current.add('fingerprintAppointments');
+                },
+                essential: false,
+            },
+            {
+                path: "transfery",
+                setter: (data: any) => {
+                    const arr = objectToArray(data);
+                    setTransfers(arr);
+                    saveToStorage(STORAGE_KEYS.transfers, arr);
+                    dataLoadedRef.current.add('transfery');
                 },
                 essential: false,
             },
@@ -1474,6 +1492,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         circulationCards,
         clothingIssuances,
         fingerprintAppointments,
+        transfers,
         emailTemplates,
         emailLogs,
         notes,

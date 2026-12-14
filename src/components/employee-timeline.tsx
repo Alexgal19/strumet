@@ -10,6 +10,7 @@ import { useAppContext } from '@/context/app-context';
 import { formatDate, parseMaybeDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
+import { getEmployeeTransferChanges } from '@/lib/employee-transfers';
 
 interface TimelineEvent {
   date: Date;
@@ -26,7 +27,7 @@ const TYPE_STYLES: Record<TimelineEvent['type'], string> = {
 };
 
 export function EmployeeTimeline({ employee }: { employee: Employee }) {
-  const { absences, clothingIssuances, circulationCards, fingerprintAppointments } = useAppContext();
+  const { absences, clothingIssuances, circulationCards, fingerprintAppointments, transfers } = useAppContext();
   const { t } = useI18n();
 
   const events = useMemo<TimelineEvent[]>(() => {
@@ -60,8 +61,19 @@ export function EmployeeTimeline({ employee }: { employee: Employee }) {
       .filter((f) => f.employeeId === employee.id)
       .forEach((f) => push(f.appointmentDate, t('employee.eventFingerprints'), 'warning'));
 
+    getEmployeeTransferChanges(transfers, employee.id).forEach((c) =>
+      push(
+        c.date,
+        t(c.field === 'department' ? 'employee.eventDepartmentChange' : 'employee.eventJobTitleChange', {
+          from: c.from || '—',
+          to: c.to || '—',
+        }),
+        'info'
+      )
+    );
+
     return list.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [employee, absences, clothingIssuances, circulationCards, fingerprintAppointments, t]);
+  }, [employee, absences, clothingIssuances, circulationCards, fingerprintAppointments, transfers, t]);
 
   if (events.length === 0) {
     return (
