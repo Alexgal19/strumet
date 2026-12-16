@@ -11,6 +11,7 @@ import { formatDate, parseMaybeDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { getEmployeeTransferChanges } from '@/lib/employee-transfers';
+import { ABSENCE_TYPE_META, getAbsenceType } from '@/lib/absence-types';
 
 interface TimelineEvent {
   date: Date;
@@ -47,7 +48,11 @@ export function EmployeeTimeline({ employee }: { employee: Employee }) {
 
     absences
       .filter((a) => a.employeeId === employee.id)
-      .forEach((a) => push(a.date, t('employee.eventAbsence'), 'muted'));
+      .forEach((a) => push(
+        a.date,
+        a.type ? t('employee.eventAbsenceType', { type: t(ABSENCE_TYPE_META[getAbsenceType(a)].labelKey) }) : t('employee.eventAbsence'),
+        'muted'
+      ));
 
     clothingIssuances
       .filter((c) => c.employeeId === employee.id)

@@ -5,6 +5,7 @@ import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Employee, Absence } from '@/lib/types';
+import { getAbsenceType } from '@/lib/absence-types';
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, isWeekend, isSameDay } from 'date-fns';
 import { getDateLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
@@ -85,19 +86,23 @@ export const EmployeeAttendanceCard: React.FC<EmployeeAttendanceCardProps> = ({
                 <div className="grid grid-cols-7 gap-0.5 md:gap-1">
                     {days.map(day => {
                         const dateString = format(day, 'yyyy-MM-dd');
-                        const isAbsent = employeeAbsences.some(a => a.date === dateString);
+                        const absence = employeeAbsences.find(a => a.date === dateString);
+                        const isAbsent = !!absence;
+                        const absenceType = getAbsenceType(absence);
                         const isHoliday = holidays.some(h => isSameDay(h, day));
                         const isWknd = isWeekend(day);
                         
                         return (
                             <Button
                                 key={dateString}
-                                variant={isAbsent ? 'destructive' : isWknd || isHoliday ? 'ghost' : 'outline'}
+                                variant={isAbsent && absenceType === 'unreported' ? 'destructive' : isAbsent ? 'outline' : isWknd || isHoliday ? 'ghost' : 'outline'}
                                 size="icon"
                                 className={cn(
                                     "h-10 w-full max-w-10 md:h-8 md:w-8 rounded-full text-sm md:text-xs",
                                     (isWknd || isHoliday) && !isAbsent && "text-muted-foreground",
-                                    isAbsent && "text-destructive-foreground"
+                                    isAbsent && absenceType === 'unreported' && "text-destructive-foreground",
+                                    absenceType === 'sick' && isAbsent && "border-yellow-500 bg-yellow-400 text-black hover:bg-yellow-400/90",
+                                    absenceType === 'vacation' && isAbsent && "border-green-600 bg-green-500 text-white hover:bg-green-500/90"
                                 )}
                                 onClick={() => handleDayClick(day)}
                             >

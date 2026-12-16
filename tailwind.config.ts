@@ -2,6 +2,8 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   darkMode: "class",
+  // Klasy typów nieobecności są składane w src/lib/absence-types.ts (poza skanowanymi folderami) — bez safelisty trafiłyby do purge.
+  safelist: ['absence-blink', 'absence-blink-unreported', 'absence-blink-sick', 'absence-blink-vacation', 'bg-red-500', 'bg-yellow-400', 'bg-green-500'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",

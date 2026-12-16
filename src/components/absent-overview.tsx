@@ -6,7 +6,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Employee, Absence } from '@/lib/types';
+import { Employee, Absence, AbsenceType } from '@/lib/types';
+import { ABSENCE_TYPE_META, getAbsenceType } from '@/lib/absence-types';
 import { format, subDays, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
 import { useI18n } from '@/lib/i18n';
 import { Building, CalendarDays, ChevronRight, UserX, Users, BarChart3 } from 'lucide-react';
@@ -18,9 +19,14 @@ interface AbsentOverviewProps {
   isLoading?: boolean;
 }
 
+interface AbsentPerson {
+  employee: Employee;
+  type: AbsenceType;
+}
+
 interface GroupedDepartment {
   department: string;
-  people: Employee[];
+  people: AbsentPerson[];
 }
 
 export function AbsentOverview({ employees, absences, isLoading }: AbsentOverviewProps) {
@@ -28,14 +34,14 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
   const today = useMemo(() => new Date(), []);
   const todayString = format(today, 'yyyy-MM-dd');
 
-  // Indeks: data -> [employeeId]
+  // Indeks: data -> (employeeId -> typ nieobecności)
   const absenteesByDate = useMemo(() => {
-    const map = new Map<string, Set<string>>();
+    const map = new Map<string, Map<string, AbsenceType>>();
     absences.forEach((a) => {
       if (!a.date) return;
-      const set = map.get(a.date) ?? new Set<string>();
-      set.add(a.employeeId);
-      map.set(a.date, set);
+      const byEmployee = map.get(a.date) ?? new Map<string, AbsenceType>();
+      if (!byEmployee.has(a.employeeId)) byEmployee.set(a.employeeId, getAbsenceType(a));
+      map.set(a.date, byEmployee);
     });
     return map;
   }, [absences]);
@@ -47,9 +53,9 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
   }, [employees]);
 
   const getAbsentees = (dateString: string): Employee[] => {
-    const ids = absenteesByDate.get(dateString);
-    if (!ids) return [];
-    return Array.from(ids)
+    const byEmployee = absenteesByDate.get(dateString);
+    if (!byEmployee) return [];
+    return Array.from(byEmployee.keys())
       .map((id) => employeeMap.get(id))
       .filter((e): e is Employee => Boolean(e))
       .sort((a, b) => a.fullName.localeCompare(b.fullName, 'pl'));
@@ -57,11 +63,11 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
 
   // Dzisiejsi nieobecni, pogrupowani według działu
   const groupedToday: GroupedDepartment[] = useMemo(() => {
-    const groups = new Map<string, Employee[]>();
+    const groups = new Map<string, AbsentPerson[]>();
     getAbsentees(todayString).forEach((employee) => {
       const dept = employee.department || t('dashboard.noDepartment');
       const list = groups.get(dept) ?? [];
-      list.push(employee);
+      list.push({ employee, type: absenteesByDate.get(todayString)?.get(employee.id) ?? 'unreported' });
       groups.set(dept, list);
     });
     return Array.from(groups.entries())
@@ -157,10 +163,13 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
                     <Badge variant="secondary">{group.people.length}</Badge>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {group.people.map((person) => (
+                    {group.people.map(({ employee: person, type }) => (
                       <div
                         key={person.id}
-                        className="flex items-start justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-3"
+                        className={cn(
+                          'flex items-start justify-between gap-3 rounded-xl border p-3',
+                          ABSENCE_TYPE_META[type].blink
+                        )}
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold leading-tight truncate">
@@ -170,6 +179,10 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
                             {person.jobTitle || '—'}{person.manager ? t('dashboard.managerPrefix', { name: person.manager }) : ''}
                           </p>
                         </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium">
+                          <span className={cn('h-2 w-2 rounded-full', ABSENCE_TYPE_META[type].dot)} />
+                          {t(ABSENCE_TYPE_META[type].labelKey)}
+                        </span>
                       </div>
                     ))}
                   </div>

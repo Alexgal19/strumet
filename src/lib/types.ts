@@ -81,10 +81,14 @@ export interface AllConfig {
   fromName?: string;
 }
 
+/** Powód nieobecności: nie zgłosił na czas (czerwony), L4 (żółty), urlop (zielony). */
+export type AbsenceType = 'unreported' | 'sick' | 'vacation';
+
 export interface Absence {
   id: string;
   employeeId: string;
   date: string; // YYYY-MM-DD
+  type?: AbsenceType; // brak = stare wpisy = „unreported”
 }
 
 export interface CirculationCard {

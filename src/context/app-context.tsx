@@ -29,6 +29,7 @@ import type {
     Employee,
     AllConfig,
     Absence,
+    AbsenceType,
     AbsenceRecord,
     CirculationCard,
     FingerprintAppointment,
@@ -47,6 +48,7 @@ import type {
     Note,
 } from '@/lib/types';
 import type { TransferRecord } from '@/lib/przyjecia-historia';
+import { DEFAULT_ABSENCE_TYPE, getAbsenceType } from '@/lib/absence-types';
 
 
 const STORAGE_KEYS = {
@@ -202,7 +204,8 @@ interface AppContextType {
         fromName: string;
     }) => Promise<void>;
     handleUpdateUserRole: (userId: string, newRole: UserRole) => Promise<void>;
-    addAbsence: (employeeId: string, date: string) => Promise<void>;
+    addAbsence: (employeeId: string, date: string, type?: AbsenceType) => Promise<void>;
+    updateAbsenceType: (absenceId: string, type: AbsenceType) => Promise<void>;
     deleteAbsence: (absenceId: string) => Promise<void>;
     addAbsenceRecord: (record: Omit<AbsenceRecord, 'id'>) => Promise<void>;
     deleteAbsenceRecord: (recordId: string) => Promise<void>;
@@ -1212,14 +1215,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     }, [services, toast]);
 
-    const addAbsence = useCallback(async (employeeId: string, date: string) => {
+    const addAbsence = useCallback(async (employeeId: string, date: string, type: AbsenceType = DEFAULT_ABSENCE_TYPE) => {
         if (!services) return;
         const { db } = services;
         const newRef = push(ref(db, 'absences'));
-        await set(newRef, { employeeId, date });
+        await set(newRef, { employeeId, date, type });
         const name = employees.find((e) => e.id === employeeId)?.fullName || employeeId;
-        void logAudit('Oznaczono nieobecność', `${name} — ${date}`);
+        void logAudit('Oznaczono nieobecność', `${name} — ${date} (${type})`);
     }, [services, employees, logAudit]);
+
+    const updateAbsenceType = useCallback(async (absenceId: string, type: AbsenceType) => {
+        if (!services) return;
+        const { db } = services;
+        const absence = absences.find((a) => a.id === absenceId);
+        await update(ref(db, `absences/${absenceId}`), { type });
+        const name = employees.find((e) => e.id === absence?.employeeId)?.fullName || absence?.employeeId || absenceId;
+        void logAudit('Zmieniono typ nieobecności', `${name} — ${absence?.date ?? '?'}: ${getAbsenceType(absence)} → ${type}`);
+    }, [services, employees, absences, logAudit]);
 
     const deleteAbsence = useCallback(async (absenceId: string) => {
         if (!services) return;
@@ -1522,6 +1534,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         handleSaveSmtpSettings,
         handleUpdateUserRole,
         addAbsence,
+        updateAbsenceType,
         deleteAbsence,
         addAbsenceRecord,
         deleteAbsenceRecord,

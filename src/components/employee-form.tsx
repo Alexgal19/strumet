@@ -13,7 +13,8 @@ import { Calendar as CalendarIcon, Trash2, UserX, ClipboardCopy, Shirt, ArrowLef
 import { format as formatFns } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { isFormerEmployee } from '@/lib/employee-status';
-import type { Employee, AllConfig, ClothingIssuance } from '@/lib/types';
+import type { Employee, AllConfig, ClothingIssuance, AbsenceType } from '@/lib/types';
+import { ABSENCE_TYPES, ABSENCE_TYPE_META, DEFAULT_ABSENCE_TYPE, getAbsenceType } from '@/lib/absence-types';
 import { Separator } from './ui/separator';
 import { formatDate, parseMaybeDate, vacationIsOver } from '@/lib/date';
 import { legalizationStatuses } from '@/lib/legalization-statuses';
@@ -138,7 +139,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
     const { departments, jobTitles, managers, nationalities } = config;
     const terminationReasons = config.terminationReasons ?? [];
     const { toast } = useToast();
-    const { absences, addAbsence, deleteAbsence } = useAppContext();
+    const { absences, addAbsence, updateAbsenceType, deleteAbsence } = useAppContext();
     const { t, dateLocale } = useI18n();
     const isMobile = useIsMobile();
     const isMobileWizard = isMobile && !employee;
@@ -148,6 +149,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [step, setStep] = useState(0);
     const [isSavingAbsence, setIsSavingAbsence] = useState(false);
+    const [absenceType, setAbsenceType] = useState<AbsenceType>(DEFAULT_ABSENCE_TYPE);
     const [isReadyToSubmit, setIsReadyToSubmit] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     const topRef = React.useRef<HTMLDivElement>(null);
@@ -170,26 +172,43 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
     const absenceDates = React.useMemo(
         () =>
             employeeAbsences
-                .map(a => ({ id: a.id, date: parseMaybeDate(a.date), key: a.date }))
-                .filter((a): a is { id: string; date: Date; key: string } => !!a.date)
+                .map(a => ({ id: a.id, date: parseMaybeDate(a.date), key: a.date, type: getAbsenceType(a) }))
+                .filter((a): a is { id: string; date: Date; key: string; type: AbsenceType } => !!a.date)
                 .sort((a, b) => a.date.getTime() - b.date.getTime()),
         [employeeAbsences]
     );
 
-    const handleToggleAbsenceDays = async (days: Date[] | undefined) => {
+    // Dni w kalendarzu mrugają kolorem typu: czerwony / żółty (L4) / zielony (urlop)
+    const absenceModifiers = React.useMemo(
+        () => ({
+            unreported: absenceDates.filter(a => a.type === 'unreported').map(a => a.date),
+            sick: absenceDates.filter(a => a.type === 'sick').map(a => a.date),
+            vacation: absenceDates.filter(a => a.type === 'vacation').map(a => a.date),
+        }),
+        [absenceDates]
+    );
+    const absenceModifiersClassNames = React.useMemo(
+        () => ({
+            unreported: cn(ABSENCE_TYPE_META.unreported.blink, 'border-2 font-semibold'),
+            sick: cn(ABSENCE_TYPE_META.sick.blink, 'border-2 font-semibold'),
+            vacation: cn(ABSENCE_TYPE_META.vacation.blink, 'border-2 font-semibold'),
+        }),
+        []
+    );
+
+    // Klik w dzień: brak wpisu → dodaj z wybranym typem; ten sam typ → usuń; inny typ → zmień typ.
+    const handleAbsenceDayClick = async (day: Date) => {
         if (!employee?.id || isSavingAbsence) return;
-        const selectedKeys = new Set((days ?? []).map(d => formatFns(d, 'yyyy-MM-dd')));
-        const currentKeys = new Map(absenceDates.map(a => [a.key, a.id]));
-        const toDelete = [...currentKeys.entries()].filter(([key]) => !selectedKeys.has(key));
-        const toAdd = [...selectedKeys].filter(key => !currentKeys.has(key));
-        if (toDelete.length === 0 && toAdd.length === 0) return;
+        const key = formatFns(day, 'yyyy-MM-dd');
+        const existing = absenceDates.find(a => a.key === key);
         setIsSavingAbsence(true);
         try {
-            for (const [, absenceId] of toDelete) {
-                await deleteAbsence(absenceId);
-            }
-            for (const date of toAdd) {
-                await addAbsence(employee.id, date);
+            if (!existing) {
+                await addAbsence(employee.id, key, absenceType);
+            } else if (existing.type === absenceType) {
+                await deleteAbsence(existing.id);
+            } else {
+                await updateAbsenceType(existing.id, absenceType);
             }
         } catch {
             toast({ variant: 'destructive', title: t('common.error'), description: t('employee.absenceSaveFailed') });
@@ -461,13 +480,36 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                                     )}
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="end" side="bottom">
+                            <PopoverContent className="w-auto max-h-[var(--radix-popover-content-available-height)] overflow-y-auto p-0" align="end" side="bottom">
                                 <div className="flex flex-col">
+                                    <div className="space-y-2 border-b p-3" role="radiogroup" aria-label={t('employee.absenceTypeLabel')}>
+                                        <p className="text-xs font-medium">{t('employee.absenceTypeLabel')}</p>
+                                        <div className="flex flex-col gap-1.5">
+                                            {ABSENCE_TYPES.map(type => (
+                                                <button
+                                                    key={type}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={absenceType === type}
+                                                    onClick={() => setAbsenceType(type)}
+                                                    className={cn(
+                                                        'flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors',
+                                                        absenceType === type
+                                                            ? 'border-foreground/60 bg-accent'
+                                                            : 'border-border hover:bg-accent/50'
+                                                    )}
+                                                >
+                                                    <span className={cn('h-3 w-3 shrink-0 rounded-full', ABSENCE_TYPE_META[type].dot)} />
+                                                    {t(ABSENCE_TYPE_META[type].labelKey)}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
                                     <Calendar
-                                        mode="multiple"
-                                        selected={absenceDates.map(a => a.date)}
-                                        onSelect={handleToggleAbsenceDays}
                                         locale={dateLocale}
+                                        onDayClick={handleAbsenceDayClick}
+                                        modifiers={absenceModifiers}
+                                        modifiersClassNames={absenceModifiersClassNames}
                                         initialFocus
                                     />
                                     <div className="border-t p-3 space-y-2">
@@ -483,13 +525,16 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                                                     {absenceDates.map(a => (
                                                         <span
                                                             key={a.id}
-                                                            className="inline-flex items-center gap-1 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive"
+                                                            title={t(ABSENCE_TYPE_META[a.type].labelKey)}
+                                                            className="inline-flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-0.5 text-xs font-medium"
                                                         >
+                                                            <span className={cn('h-2 w-2 rounded-full', ABSENCE_TYPE_META[a.type].dot)} />
                                                             {formatDate(a.key)}
+                                                            <span className="sr-only">{t(ABSENCE_TYPE_META[a.type].labelKey)}</span>
                                                             <button
                                                                 type="button"
                                                                 aria-label={t('employee.removeAbsence', { date: formatDate(a.key) })}
-                                                                className="rounded-sm hover:bg-destructive/20"
+                                                                className="rounded-sm hover:bg-foreground/10"
                                                                 onClick={() => handleRemoveAbsence(a.id)}
                                                             >
                                                                 <X className="h-3 w-3" />
