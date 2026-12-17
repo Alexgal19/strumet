@@ -1,10 +1,10 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { getAbsenceType, ABSENCE_TYPE_META } from '@/lib/absence-types';
 import { AbsentOverview } from '@/components/absent-overview';
 import type { Absence, Employee } from '@/lib/types';
-import { format } from 'date-fns';
+import { format, subDays } from 'date-fns';
 
 describe('getAbsenceType', () => {
   it('stare wpisy bez typu to „nie zgłosił na czas”', () => {
@@ -40,5 +40,32 @@ describe('AbsentOverview — kolory typów nieobecności', () => {
     expect(screen.getByText('Urlop')).toBeTruthy();
     expect(screen.getByText('Nie zgłosił na czas')).toBeTruthy();
     expect(container.querySelectorAll('.absence-blink')).toHaveLength(3);
+  });
+});
+
+
+describe('AbsentOverview — wybór dnia', () => {
+  it('pokazuje osoby z wybranego dnia, także byłych pracowników, i wraca do dzisiejszych', () => {
+    const today = format(new Date(), 'yyyy-MM-dd');
+    const earlier = format(subDays(new Date(), 10), 'yyyy-MM-dd');
+    const noAbsences = format(subDays(new Date(), 11), 'yyyy-MM-dd');
+    const active = { id: '1', fullName: 'Anna Aktywna', department: 'Montaż', status: 'aktywny' } as Employee;
+    const former = { id: '2', fullName: 'Jan Były', department: 'Spawalnia', status: 'zwolniony' } as Employee;
+    render(<AbsentOverview employees={[active]} historicalEmployees={[active, former]} absences={[
+      { id: 'a', employeeId: active.id, date: today, type: 'sick' },
+      { id: 'b', employeeId: former.id, date: earlier, type: 'vacation' },
+    ]} />);
+
+    const dateInput = screen.getByLabelText('Data nieobecności');
+    const card = dateInput.closest('[class*="glass-card"]') as HTMLElement;
+    expect(within(card).getByText('Anna Aktywna')).toBeTruthy();
+    fireEvent.change(dateInput, { target: { value: earlier } });
+    expect(within(card).queryByText('Anna Aktywna')).toBeNull();
+    expect(within(card).getByText('Jan Były')).toBeTruthy();
+    expect(within(card).getByText('Urlop')).toBeTruthy();
+    fireEvent.change(dateInput, { target: { value: noAbsences } });
+    expect(within(card).getByText('Brak zarejestrowanych nieobecności w wybranym dniu.')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Dziś' }));
+    expect(within(card).getByText('Anna Aktywna')).toBeTruthy();
   });
 });

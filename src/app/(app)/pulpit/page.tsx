@@ -68,6 +68,7 @@ export default function DashboardPage() {
       </div>
       <AbsentOverview
         employees={activeEmployees}
+        historicalEmployees={employees}
         absences={absences}
         isLoading={isLoading}
       />

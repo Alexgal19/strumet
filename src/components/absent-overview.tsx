@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Employee, Absence, AbsenceType } from '@/lib/types';
 import { ABSENCE_TYPE_META, getAbsenceType } from '@/lib/absence-types';
 import { format, subDays, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
@@ -15,6 +17,7 @@ import { cn } from '@/lib/utils';
 
 interface AbsentOverviewProps {
   employees: Employee[];
+  historicalEmployees?: Employee[];
   absences: Absence[];
   isLoading?: boolean;
 }
@@ -29,10 +32,11 @@ interface GroupedDepartment {
   people: AbsentPerson[];
 }
 
-export function AbsentOverview({ employees, absences, isLoading }: AbsentOverviewProps) {
+export function AbsentOverview({ employees, historicalEmployees = employees, absences, isLoading }: AbsentOverviewProps) {
   const { t, tp, dateLocale } = useI18n();
   const today = useMemo(() => new Date(), []);
   const todayString = format(today, 'yyyy-MM-dd');
+  const [selectedDate, setSelectedDate] = useState(todayString);
 
   // Indeks: data -> (employeeId -> typ nieobecności)
   const absenteesByDate = useMemo(() => {
@@ -61,19 +65,23 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
       .sort((a, b) => a.fullName.localeCompare(b.fullName, 'pl'));
   };
 
-  // Dzisiejsi nieobecni, pogrupowani według działu
-  const groupedToday: GroupedDepartment[] = useMemo(() => {
+  // Dla wcześniejszych dni uwzględniamy także osoby, które od tego czasu odeszły.
+  const groupedSelected: GroupedDepartment[] = useMemo(() => {
+    const selectedEmployees = selectedDate === todayString ? employees : historicalEmployees;
+    const byId = new Map(selectedEmployees.map(employee => [employee.id, employee]));
     const groups = new Map<string, AbsentPerson[]>();
-    getAbsentees(todayString).forEach((employee) => {
+    for (const [employeeId, type] of absenteesByDate.get(selectedDate) ?? []) {
+      const employee = byId.get(employeeId);
+      if (!employee) continue;
       const dept = employee.department || t('dashboard.noDepartment');
       const list = groups.get(dept) ?? [];
-      list.push({ employee, type: absenteesByDate.get(todayString)?.get(employee.id) ?? 'unreported' });
+      list.push({ employee, type });
       groups.set(dept, list);
-    });
+    }
     return Array.from(groups.entries())
-      .map(([department, people]) => ({ department, people }))
+      .map(([department, people]) => ({ department, people: people.sort((a, b) => a.employee.fullName.localeCompare(b.employee.fullName, 'pl')) }))
       .sort((a, b) => a.department.localeCompare(b.department, 'pl'));
-  }, [absenteesByDate, employeeMap, todayString, t]);
+  }, [absenteesByDate, employees, historicalEmployees, selectedDate, todayString, t]);
 
   // Ostatnie 7 dni (włącznie z dzisiaj), tylko dni z nieobecnościami
   const last7Days = useMemo(() => {
@@ -126,36 +134,40 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {/* Nieobecni dzisiaj */}
+    <div className="grid grid-cols-1 items-start lg:grid-cols-3 gap-6">
+      {/* Nieobecni w wybranym dniu */}
       <Card className="glass-card lg:col-span-2">
-        <CardHeader className="pb-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <UserX className="h-5 w-5 text-destructive" />
-              <CardTitle className="text-base">{t('dashboard.absentToday')}</CardTitle>
-              {groupedToday.length > 0 && (
-                <Badge variant="destructive">
-                  {t('dashboard.peopleShort', { count: groupedToday.reduce((sum, g) => sum + g.people.length, 0) })}
-                </Badge>
-              )}
+        <CardHeader className="space-y-4 pb-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <UserX className="h-5 w-5 text-destructive" />
+            <CardTitle className="text-base">{selectedDate === todayString ? t('dashboard.absentToday') : t('dashboard.absentSelectedDay')}</CardTitle>
+            <Badge variant="destructive">
+              {t('dashboard.peopleShort', { count: groupedSelected.reduce((sum, group) => sum + group.people.length, 0) })}
+            </Badge>
+          </div>
+          <div className="flex flex-wrap items-end gap-2 rounded-xl border bg-muted/30 p-3">
+            <div className="min-w-0 flex-1 space-y-1.5 sm:max-w-56">
+              <Label htmlFor="absent-overview-date" className="text-xs">{t('dashboard.absenceDate')}</Label>
+              <Input id="absent-overview-date" type="date" value={selectedDate} onChange={event => {
+                if (event.target.value) setSelectedDate(event.target.value);
+              }} className="h-10 w-full" />
             </div>
-            <span className="text-xs font-medium text-muted-foreground capitalize">
-              {format(today, 'EEEE, d MMMM yyyy', { locale: dateLocale })}
-            </span>
+            <Button type="button" variant="outline" size="sm" className="h-10" onClick={() => setSelectedDate(todayString)} disabled={selectedDate === todayString}>
+              {t('dashboard.today')}
+            </Button>
           </div>
         </CardHeader>
         <CardContent>
-          {groupedToday.length === 0 ? (
+          {groupedSelected.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Users className="h-10 w-10 text-muted-foreground/30 mb-3" />
               <p className="text-sm text-muted-foreground">
-                {t('dashboard.allPresent')}
+                {selectedDate === todayString ? t('dashboard.allPresent') : t('dashboard.noAbsencesOnDate')}
               </p>
             </div>
           ) : (
             <div className="space-y-5">
-              {groupedToday.map((group) => (
+              {groupedSelected.map((group) => (
                 <div key={group.department}>
                   <div className="flex items-center gap-2 mb-2">
                     <Building className="h-4 w-4 text-muted-foreground" />
@@ -167,15 +179,15 @@ export function AbsentOverview({ employees, absences, isLoading }: AbsentOvervie
                       <div
                         key={person.id}
                         className={cn(
-                          'flex items-start justify-between gap-3 rounded-xl border p-3',
+                          'flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1 rounded-xl border p-3',
                           ABSENCE_TYPE_META[type].blink
                         )}
                       >
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold leading-tight truncate">
+                          <p className="break-words text-sm font-semibold leading-tight [overflow-wrap:anywhere]">
                             {person.fullName}
                           </p>
-                          <p className="text-xs text-muted-foreground mt-1 truncate">
+                          <p className="mt-1 break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
                             {person.jobTitle || '—'}{person.manager ? t('dashboard.managerPrefix', { name: person.manager }) : ''}
                           </p>
                         </div>
