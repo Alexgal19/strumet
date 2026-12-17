@@ -2,6 +2,13 @@ import { defineMessages } from '../define';
 
 export default defineMessages({
   pl: {
+    employeeNotes: 'Uwagi o pracownikach',
+    notesFrom: 'Od',
+    notesTo: 'Do',
+    notesEmpty: 'Brak uwag w wybranym zakresie dat.',
+    notesLoadError: 'Nie udało się wczytać uwag.',
+    notesInvalidRange: 'Data początkowa nie może być późniejsza niż końcowa.',
+
     greeting: 'Dzień dobry — {date}',
     pageDesc: 'Podsumowanie dnia, kluczowe wskaźniki i nadchodzące zdarzenia.',
     absentTitle: 'Nieobecni',
@@ -91,6 +98,13 @@ export default defineMessages({
     noAbsencesSelected: 'W wybranych dniach nie ma zarejestrowanych nieobecności.',
   },
   en: {
+    employeeNotes: 'Employee notes',
+    notesFrom: 'From',
+    notesTo: 'To',
+    notesEmpty: 'No notes in the selected date range.',
+    notesLoadError: 'Could not load notes.',
+    notesInvalidRange: 'The start date must not be after the end date.',
+
     greeting: 'Good morning — {date}',
     pageDesc: 'Daily summary, key figures and upcoming events.',
     absentTitle: 'Absent',

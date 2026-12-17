@@ -20,6 +20,7 @@ import { formatDate, parseMaybeDate, vacationIsOver } from '@/lib/date';
 import { legalizationStatuses } from '@/lib/legalization-statuses';
 import { useToast } from '@/hooks/use-toast';
 import { useAppContext } from '@/context/app-context';
+import { EmployeeNoteButton } from '@/components/employee-note-button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { joinFullName, getEmployeeNameParts } from '@/lib/person-name';
@@ -139,7 +140,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
     const { departments, jobTitles, managers, nationalities } = config;
     const terminationReasons = config.terminationReasons ?? [];
     const { toast } = useToast();
-    const { absences, addAbsence, updateAbsenceType, deleteAbsence } = useAppContext();
+    const { absences, addAbsence, updateAbsenceType, deleteAbsence, currentUser } = useAppContext();
     const { t, dateLocale } = useI18n();
     const isMobile = useIsMobile();
     const isMobileWizard = isMobile && !employee;
@@ -549,6 +550,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                             </PopoverContent>
                         </Popover>
                     )}
+                    {employee && currentUser?.role !== 'guest' && <EmployeeNoteButton employee={employee} />}
                     {clothingSet && (
                         <Button
                             type="button"

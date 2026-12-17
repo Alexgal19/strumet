@@ -43,6 +43,15 @@ export interface Employee {
   viberSent?: boolean; // Czy informację o zwolnieniu wysłano na Viber (brak/false → wiersz na liście zwolnionych miga na czerwono)
 }
 
+export interface EmployeeNote {
+  id: string;
+  employeeId: string;
+  employeeFullName: string;
+  date: string; // YYYY-MM-DD
+  text: string;
+  createdAt: string;
+}
+
 export interface ConfigItem {
   id: string;
   name: string;

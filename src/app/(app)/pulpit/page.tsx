@@ -8,6 +8,7 @@ import { useEmployees } from '@/hooks/use-employees';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { AbsentOverview } from '@/components/absent-overview';
 import { AbsenceDateSearchCard } from '@/components/absence-date-search-card';
+import { EmployeeNotesCard } from '@/components/pulpit/employee-notes-card';
 import { DashboardActionCards } from '@/components/dashboard-action-cards';
 import { format } from 'date-fns';
 import { useI18n } from '@/lib/i18n';
@@ -118,6 +119,7 @@ export default function DashboardPage() {
         <div className="space-y-6">
           {absentSection}
           {absenceSearchCard}
+          <EmployeeNotesCard employees={employees} />
           {vacationsCard}
           {notificationsCard}
         </div>
@@ -157,7 +159,10 @@ export default function DashboardPage() {
         /* Desktop: jeden scroll, wszystkie sekcje */
         <>
           {absentSection}
-          {absenceSearchCard}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {absenceSearchCard}
+            <EmployeeNotesCard employees={employees} />
+          </div>
           {vacationsCard}
           {chartsSection}
           {summarySection}

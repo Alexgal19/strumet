@@ -2,6 +2,14 @@ import { defineMessages } from '../define';
 
 export default defineMessages({
   pl: {
+    notesButton: 'Uwagi',
+    noteDate: 'Data uwagi',
+    noteText: 'Treść uwagi',
+    noteSave: 'Zapisz uwagę',
+    noteSaved: 'Uwaga została zapisana.',
+    noteSaveFailed: 'Nie udało się zapisać uwagi.',
+    noteRequired: 'Wpisz treść i wybierz datę.',
+
     lastName: 'Nazwisko',
     firstName: 'Imię',
     fullName: 'Imię i nazwisko',
@@ -201,6 +209,14 @@ export default defineMessages({
     deadline: 'termin',
   },
   en: {
+    notesButton: 'Notes',
+    noteDate: 'Note date',
+    noteText: 'Note',
+    noteSave: 'Save note',
+    noteSaved: 'Note saved.',
+    noteSaveFailed: 'Could not save the note.',
+    noteRequired: 'Enter a note and choose a date.',
+
     lastName: 'Last name',
     firstName: 'First name',
     fullName: 'Full name',

@@ -31,6 +31,11 @@
       ".write": "auth != null",
       ".indexOn": ["status"]
     },
+    "employeeNotes": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() != 'guest'",
+      ".indexOn": ["date", "employeeId"]
+    },
     "absences": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() != 'guest'",
