@@ -302,4 +302,4 @@ All public vars are in `apphosting.yaml` and prefixed `NEXT_PUBLIC_FIREBASE_*`. 
 
 ---
 
-*Last reviewed: <!-- AUTO:last-updated -->2026-12-16<!-- /AUTO:last-updated -->*
+*Last reviewed: <!-- AUTO:last-updated -->2026-12-17<!-- /AUTO:last-updated -->*
