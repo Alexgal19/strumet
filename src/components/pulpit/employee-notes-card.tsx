@@ -10,6 +10,7 @@ import type { Employee, EmployeeNote } from '@/lib/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
 
 export function EmployeeNotesCard({ employees }: { employees: Employee[] }) {
   const { t } = useI18n();
@@ -51,19 +52,26 @@ export function EmployeeNotesCard({ employees }: { employees: Employee[] }) {
   const invalidRange = !!from && !!to && from > to;
 
   return (
-    <Card className="glass-card min-w-0">
-      <CardHeader className="pb-3">
-        <CardTitle className="flex items-center gap-2 text-base"><MessageSquareText className="h-5 w-5 text-primary" />{t('dashboard.employeeNotes')}</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1"><Label htmlFor="notes-from">{t('dashboard.notesFrom')}</Label><Input id="notes-from" type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
-          <div className="space-y-1"><Label htmlFor="notes-to">{t('dashboard.notesTo')}</Label><Input id="notes-to" type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
+    <Card className="glass-card min-w-0 border-primary/25">
+      <CardHeader className="gap-4 space-y-0 pb-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-1">
+          <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+            <MessageSquareText className="h-5 w-5 text-primary" />
+            {t('dashboard.employeeNotes')}
+            {!loading && !error && !invalidRange && <Badge variant="secondary">{filtered.length}</Badge>}
+          </CardTitle>
+          <p className="text-xs text-muted-foreground">{t('dashboard.notesHint')}</p>
         </div>
+        <div className="grid w-full grid-cols-2 gap-3 lg:w-auto">
+          <div className="min-w-0 space-y-1"><Label htmlFor="notes-from">{t('dashboard.notesFrom')}</Label><Input id="notes-from" className="min-w-0 w-full lg:w-44" type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
+          <div className="min-w-0 space-y-1"><Label htmlFor="notes-to">{t('dashboard.notesTo')}</Label><Input id="notes-to" className="min-w-0 w-full lg:w-44" type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
+        </div>
+      </CardHeader>
+      <CardContent>
         {invalidRange ? <p role="alert" className="text-sm text-destructive">{t('dashboard.notesInvalidRange')}</p> : error ? <p role="alert" className="text-sm text-destructive">{t('dashboard.notesLoadError')}</p> : loading ? <p className="text-sm text-muted-foreground">{t('common.loading')}</p> : filtered.length === 0 ? <p className="text-sm text-muted-foreground">{t('dashboard.notesEmpty')}</p> : (
-          <div className="max-h-96 space-y-2 overflow-y-auto">
-            {filtered.map(note => <div key={note.id} className="rounded-xl border p-3 text-sm">
-              <div className="flex flex-wrap justify-between gap-2"><span className="font-semibold">{names.get(note.employeeId) || note.employeeFullName}</span><span className="text-muted-foreground">{formatDate(note.date)}</span></div>
+          <div role="region" tabIndex={0} aria-label={t('dashboard.employeeNotes')} className="grid max-h-72 grid-cols-1 gap-3 overflow-y-auto rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-2 xl:grid-cols-3">
+            {filtered.map(note => <div key={note.id} className="min-w-0 rounded-xl border bg-muted/20 p-3 text-sm">
+              <div className="flex flex-wrap justify-between gap-2"><span className="min-w-0 break-words font-semibold [overflow-wrap:anywhere]">{names.get(note.employeeId) || note.employeeFullName}</span><span className="shrink-0 text-muted-foreground">{formatDate(note.date)}</span></div>
               <p className="mt-1 whitespace-pre-wrap break-words">{note.text}</p>
             </div>)}
           </div>

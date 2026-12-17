@@ -129,7 +129,7 @@ export function DashboardActionCards({
         </p>
       </div>
 
-      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 items-start">
+      <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 items-stretch">
         <Link
           href="/harmonogram?braki=1"
           className={`${cardClass} ${hasShortage ? 'border-l-[3px] border-l-destructive' : 'border-l-[3px] border-l-emerald-500'}`}

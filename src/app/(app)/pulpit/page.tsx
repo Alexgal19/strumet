@@ -120,13 +120,13 @@ export default function DashboardPage() {
         <div className="space-y-6">
           {absentSection}
           {absenceSearchCard}
-          <EmployeeNotesCard employees={employees} />
           {vacationsCard}
           {notificationsCard}
         </div>
       </TabsContent>
       <TabsContent value="statystyki" className="mt-6">
         <div className="space-y-6">
+          <KpiCards stats={stats} upcomingHiresNote={upcomingHiresNote} turnoverRate={turnoverRate} />
           {chartsSection}
         </div>
       </TabsContent>
@@ -134,12 +134,15 @@ export default function DashboardPage() {
   );
 
   return (
-    <div className="min-h-full flex flex-col w-full space-y-8 pb-8">
+    <div className="flex min-h-full w-full flex-col gap-6 pb-8 sm:gap-8">
       {/* Header */}
       <PageHeader
         title={t('dashboard.greeting', { date: format(new Date(), 'EEEE, d MMMM', { locale: dateLocale }) })}
         description={t('dashboard.pageDesc')}
+        className="mb-0"
       />
+
+      <EmployeeNotesCard employees={employees} />
 
       <DashboardActionCards
         employees={employees}
@@ -147,26 +150,23 @@ export default function DashboardPage() {
         isLoading={isLoading}
       />
 
-      <KpiCards
-        stats={stats}
-        upcomingHiresNote={upcomingHiresNote}
-        turnoverRate={turnoverRate}
-      />
-
       {isMobile ? (
-        /* Mobile: 3 zakładki */
+        /* Mobile: dzisiejszy przegląd i statystyki */
         mobileTabs
       ) : (
         /* Desktop: jeden scroll, wszystkie sekcje */
         <>
           {absentSection}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             {absenceSearchCard}
-            <EmployeeNotesCard employees={employees} />
+            {vacationsCard}
           </div>
-          {vacationsCard}
-          {chartsSection}
           {summarySection}
+          <section className="space-y-4" aria-labelledby="dashboard-statistics-title">
+            <h2 id="dashboard-statistics-title" className="text-xl font-bold tracking-tight">{t('dashboard.tabStats')}</h2>
+            <KpiCards stats={stats} upcomingHiresNote={upcomingHiresNote} turnoverRate={turnoverRate} />
+            {chartsSection}
+          </section>
         </>
       )}
     </div>
