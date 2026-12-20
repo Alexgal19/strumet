@@ -15,6 +15,7 @@ export interface DirectorReportEmployeeItem {
   formattedDate: string; // dd.MM.yyyy
   status?: string;
   terminationReason?: string; // tylko dla odchodzących, jeśli uzupełniono
+  formattedHireDate?: string; // dd.MM.yyyy — data rozpoczęcia pracy (dla odchodzących)
 }
 
 export interface DirectorReportGroupCount {
@@ -145,6 +146,7 @@ export function calculateDirectorReport(params: {
 
     if (termDate && isWithinInterval(termDate, interval)) {
       const job = e.jobTitle?.trim() || 'Brak stanowiska';
+      const hireDate = parseMaybeDate(e.hireDate);
       termJobCounts[job] = (termJobCounts[job] || 0) + 1;
       terminatedEmployees.push({
         id: e.id,
@@ -157,6 +159,7 @@ export function calculateDirectorReport(params: {
         formattedDate: format(termDate, 'dd.MM.yyyy'),
         status: e.status,
         terminationReason: e.terminationReason?.trim() || undefined,
+        formattedHireDate: hireDate ? format(hireDate, 'dd.MM.yyyy') : undefined,
       });
     }
   });

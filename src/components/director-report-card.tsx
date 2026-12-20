@@ -227,6 +227,7 @@ export function DirectorReportCard({
         'Narodowość': emp.nationality ?? '',
         'Stanowisko': emp.jobTitle,
         'Dział': emp.department,
+        'Początek pracy': emp.formattedHireDate ?? '',
         'Koniec pracy': emp.formattedDate,
         'Powód zwolnienia': emp.terminationReason ?? ''
       }));
