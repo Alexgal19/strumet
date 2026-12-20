@@ -132,9 +132,16 @@ export function calculateDirectorReport(params: {
     // Data zwolnienia: terminationDate, a gdy jej brak — plannedTerminationDate dla osoby zwolnionej
     // albo faktycznie już niepracującej (planowana data minęła, mimo statusu 'aktywny').
     // Dzięki temu nikt nie "znika" z raportu: jest albo w aktywnych, albo wśród kończących pracę.
+    // Planowana data zwolnienia, która wypada w wybranym okresie, liczy się zawsze — także gdy jeszcze
+    // nie minęła (np. ostatni dzień pracy dziś albo później w tym tygodniu).
+    const plannedDate = parseMaybeDate(e.plannedTerminationDate);
     const termDate =
       parseMaybeDate(e.terminationDate) ||
-      (e.status === 'zwolniony' || isEffectivelyTerminated(e, today) ? parseMaybeDate(e.plannedTerminationDate) : null);
+      (e.status === 'zwolniony' ||
+      isEffectivelyTerminated(e, today) ||
+      (plannedDate && isWithinInterval(plannedDate, interval))
+        ? plannedDate
+        : null);
 
     if (termDate && isWithinInterval(termDate, interval)) {
       const job = e.jobTitle?.trim() || 'Brak stanowiska';

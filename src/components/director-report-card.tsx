@@ -125,7 +125,7 @@ export function DirectorReportCard({
     }
     if (preset === 'thisWeek') {
       const from = startOfWeek(now, { weekStartsOn: 1 });
-      const to = now; // do dzisiaj
+      const to = endOfWeek(now, { weekStartsOn: 1 }); // pełny tydzień: poniedziałek – niedziela włącznie
       return {
         dateRange: { from, to },
         periodLabel: 'w tym tygodniu',
