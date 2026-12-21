@@ -41,10 +41,28 @@ describe('compareWithEnova', () => {
     expect(rows.find(r => r.enova?.name === 'Zieliński Adam')?.terminated?.id).toBe('9');
   });
 
-  it('pairs duplicates one to one', () => {
+  it('pairs the current row and marks the older one as a duplicate', () => {
+    const rows = compareWithEnova(
+      [
+        e('Kowalski Jan', { row: 10, group: 'umowa', contractTo: '2026-11-30' }),
+        e('Kowalski Jan', { row: 20, contractTo: '2027-05-31' }),
+      ],
+      [s('1', 'Kowalski Jan', { contractEndDate: '2027-05-31' })]
+    );
+    expect(rows.find(r => r.kind === 'exact')).toMatchObject({ enova: { row: 20 }, contractDiffers: false });
+    expect(rows.find(r => r.kind === 'duplicate')).toMatchObject({ enova: { row: 10 }, duplicateOf: { row: 20 } });
+  });
+
+  it('pairs namesakes one to one', () => {
+    const rows = compareWithEnova([e('Kowalski Jan'), e('Kowalski Jan')], [s('1', 'Kowalski Jan'), s('2', 'Kowalski Jan')]);
+    expect(rows.map(r => r.kind)).toEqual(['exact', 'exact']);
+  });
+
+  it('marks a repeated ENOVA row as duplicate, not as missing in Strumet', () => {
     const rows = compareWithEnova([e('Kowalski Jan'), e('Kowalski Jan')], [s('1', 'Kowalski Jan')]);
     expect(rows.filter(r => r.kind === 'exact')).toHaveLength(1);
-    expect(rows.filter(r => r.kind === 'onlyEnova')).toHaveLength(1);
+    expect(rows.filter(r => r.kind === 'onlyEnova')).toHaveLength(0);
+    expect(rows.find(r => r.kind === 'duplicate')?.strumet?.id).toBe('1');
   });
 
   it('flags a different contract end date', () => {

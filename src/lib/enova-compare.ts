@@ -8,6 +8,7 @@
  *  1. identyczne (bez ogonków i wielkości liter, ta sama kolejność),
  *  2. te same wyrazy w innej kolejności,
  *  3. podobne (pisownia fonetyczna + odległość Levenshteina, kolejność wyrazów bez znaczenia).
+ * Kolejny wiersz ENOVA z nazwiskiem osoby już dopasowanej to „powtórzony w ENOVA”.
  * Pozostali to „tylko w ENOVA” / „tylko w Strumet”.
  */
 import { format } from 'date-fns';
@@ -36,7 +37,7 @@ export interface StrumetPerson {
   contractEndDate?: string;
 }
 
-export type MatchKind = 'exact' | 'reversed' | 'similar' | 'onlyEnova' | 'onlyStrumet';
+export type MatchKind = 'exact' | 'reversed' | 'similar' | 'duplicate' | 'onlyEnova' | 'onlyStrumet';
 
 export interface CompareRow {
   kind: MatchKind;
@@ -44,6 +45,8 @@ export interface CompareRow {
   strumet?: StrumetPerson;
   /** Podobieństwo nazwisk 0–1 (dla 'similar' i podpowiedzi). */
   score?: number;
+  /** Dla 'duplicate': wiersz ENOVA tej samej osoby, który został już dopasowany do `strumet`. */
+  duplicateOf?: EnovaPerson;
   /** Dla 'onlyEnova': najbliższy niedopasowany aktywny pracownik (podpowiedź, poniżej progu). */
   suggestion?: { person: StrumetPerson; score: number };
   /** Dla 'onlyEnova': osoba o tym nazwisku jest w Strumet wśród zwolnionych. */
@@ -351,7 +354,18 @@ export function compareWithEnova(
   terminated: StrumetPerson[] = []
 ): CompareRow[] {
   const rows: CompareRow[] = [];
-  const freeE = new Set(enova.map((_, i) => i));
+  // Gdy osoba ma w ENOVA kilka wierszy, parę dostaje najbardziej aktualny:
+  // pracująca przed przerwą i wygasłą umową, potem najpóźniejsza „Umowa do”.
+  const GROUP_RANK: Record<EnovaGroup, number> = { pracuja: 0, inne: 1, przerwa: 2, umowa: 3 };
+  const freeE = new Set(
+    enova
+      .map((_, i) => i)
+      .sort(
+        (a, b) =>
+          GROUP_RANK[enova[a].group] - GROUP_RANK[enova[b].group] ||
+          (enova[b].contractTo ?? '').localeCompare(enova[a].contractTo ?? '')
+      )
+  );
   const freeS = new Set(active.map((_, i) => i));
 
   const pair = (ei: number, si: number, kind: MatchKind, score?: number) => {
@@ -400,6 +414,19 @@ export function compareWithEnova(
     if (freeE.has(c.ei) && freeS.has(c.si)) pair(c.ei, c.si, 'similar', c.s);
   }
 
+  // Powtórzone wiersze: to samo nazwisko co w wierszu ENOVA, który już ma parę.
+  const matched = new Map<string, CompareRow>();
+  rows.forEach(r => {
+    if (r.enova) matched.set(keySorted(r.enova.name), r);
+  });
+  [...freeE].forEach(ei => {
+    const key = keySorted(enova[ei].name);
+    const first = key ? matched.get(key) : undefined;
+    if (!first) return;
+    freeE.delete(ei);
+    rows.push({ kind: 'duplicate', enova: enova[ei], strumet: first.strumet, duplicateOf: first.enova });
+  });
+
   // Bez pary w ENOVA: podpowiedź + sprawdzenie wśród zwolnionych.
   freeE.forEach(ei => {
     const e = enova[ei];
@@ -423,7 +450,7 @@ export function compareWithEnova(
 
   freeS.forEach(si => rows.push({ kind: 'onlyStrumet', strumet: active[si] }));
 
-  const ORDER: MatchKind[] = ['onlyEnova', 'onlyStrumet', 'similar', 'reversed', 'exact'];
+  const ORDER: MatchKind[] = ['onlyEnova', 'onlyStrumet', 'duplicate', 'similar', 'reversed', 'exact'];
   const label = (r: CompareRow) => r.enova?.name ?? r.strumet?.fullName ?? '';
   return rows.sort(
     (a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind) || label(a).localeCompare(label(b), 'pl')

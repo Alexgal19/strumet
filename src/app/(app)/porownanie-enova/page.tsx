@@ -32,6 +32,7 @@ type Filter = 'problems' | MatchKind | 'expired' | 'contract' | 'all';
 const KIND_LABEL: Record<MatchKind, TranslationKey> = {
   onlyEnova: 'enova.kindOnlyEnova',
   onlyStrumet: 'enova.kindOnlyStrumet',
+  duplicate: 'enova.kindDuplicate',
   similar: 'enova.kindSimilar',
   reversed: 'enova.kindReversed',
   exact: 'enova.kindExact',
@@ -40,6 +41,7 @@ const KIND_LABEL: Record<MatchKind, TranslationKey> = {
 const KIND_CLASS: Record<MatchKind, string> = {
   onlyEnova: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
   onlyStrumet: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  duplicate: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
   similar: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
   reversed: 'bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-200',
   exact: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
@@ -52,9 +54,9 @@ const GROUP_LABEL: Record<EnovaGroup, TranslationKey> = {
   inne: 'enova.groupInne',
 };
 
-const isExpired = (r: CompareRow) => !!r.strumet && r.enova?.group === 'umowa';
+const isExpired = (r: CompareRow) => r.kind !== 'duplicate' && !!r.strumet && r.enova?.group === 'umowa';
 const isProblem = (r: CompareRow) =>
-  r.kind === 'onlyEnova' || r.kind === 'onlyStrumet' || r.kind === 'similar' || isExpired(r);
+  r.kind === 'onlyEnova' || r.kind === 'onlyStrumet' || r.kind === 'duplicate' || r.kind === 'similar' || isExpired(r);
 
 const matchesFilter = (r: CompareRow, f: Filter) => {
   if (f === 'all') return true;
@@ -71,6 +73,7 @@ function notesOf(r: CompareRow): string[] {
   const notes: string[] = [];
   if (r.kind === 'similar') notes.push(t('enova.similarity', { percent: pct(r.score) }));
   if (r.kind === 'onlyStrumet') notes.push(t('enova.notInEnova'));
+  if (r.duplicateOf) notes.push(t('enova.duplicateOf', { sheet: r.duplicateOf.sheet, row: r.duplicateOf.row }));
   if (r.suggestion) notes.push(t('enova.maybe', { name: r.suggestion.person.fullName, percent: pct(r.suggestion.score) }));
   if (r.terminated) notes.push(t('enova.inTerminated', { name: r.terminated.fullName }));
   if (isExpired(r)) notes.push(t('enova.expiredButActive'));
@@ -168,6 +171,7 @@ export default function PorownanieEnovaPage() {
       ['problems', 'enova.kindProblems'],
       ['onlyEnova', 'enova.kindOnlyEnova'],
       ['onlyStrumet', 'enova.kindOnlyStrumet'],
+      ['duplicate', 'enova.kindDuplicate'],
       ['similar', 'enova.kindSimilar'],
       ['expired', 'enova.kindExpired'],
       ['reversed', 'enova.kindReversed'],
