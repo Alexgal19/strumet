@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { getStorage_ } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -306,9 +304,8 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
         setIsUploading(true);
         try {
             const empId = employee?.id || `temp_${Date.now()}`;
-            let url = '';
 
-            // 1. Przesyłanie przez serwerowe API (/api/certificates) do Firebase Storage
+            // Pliki przechodzą tylko przez serwerowe API — bezpośredni dostęp do Storage blokują reguły
             const uploadFormData = new FormData();
             uploadFormData.append('file', file);
             uploadFormData.append('empId', empId);
@@ -316,18 +313,8 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                 method: 'POST',
                 body: uploadFormData,
             });
-            if (res.ok) {
-                const data = await res.json();
-                url = data.url;
-            } else {
-                // 2. Fallback: bezpośredni zapis przez klienta Firebase Storage SDK
-                const storage = getStorage_();
-                if (!storage) throw new Error('Storage nie jest dostępny.');
-                const ext = file.name.split('.').pop() || 'jpg';
-                const fileRef = storageRef(storage, `certificates/${empId}.${ext}`);
-                await uploadBytes(fileRef, file);
-                url = await getDownloadURL(fileRef);
-            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const { url } = await res.json();
 
             handleChange('certificateUrl', url);
             handleChange('welderLicense', 'Tak');
@@ -350,11 +337,6 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: currentUrl, empId: employee?.id }),
             }).catch(() => {});
-            const storage = getStorage_();
-            if (storage && currentUrl.startsWith('http')) {
-                const fileRef = storageRef(storage, currentUrl);
-                await deleteObject(fileRef).catch(() => { /* ignore if already deleted */ });
-            }
         } catch { /* ignore */ }
         handleChange('certificateUrl', undefined);
         toast({ title: t('employee.deleted'), description: t('employee.certDeleted') });

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAppContext } from '@/context/app-context';
 import AppBottomNav from '@/components/app-bottom-nav';
+import { GUEST_VIEWS } from '@/components/app-navigation';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppTopBar } from '@/components/app-top-bar';
 import { AppMobileDrawer } from '@/components/app-mobile-drawer';
@@ -63,6 +64,13 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
     }
   }, [isLoading, currentUser, isAuthPage, isPublicPage, router]);
 
+  // Gość ma dostęp tylko do swoich ekranów, także po wpisaniu adresu ręcznie
+  const isGuest = !!currentUser && currentUser.role !== 'admin' && currentUser.role !== 'editor';
+  const isForbidden = isGuest && !isAuthPage && !GUEST_VIEWS.includes(pathname);
+  useEffect(() => {
+    if (isForbidden) router.replace(GUEST_VIEWS[0]);
+  }, [isForbidden, router]);
+
   if (isAuthPage) {
     return (
       <main className="h-dvh w-full bg-background">
@@ -81,7 +89,7 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
         {/* Tło arkusza jest poza <main>, żeby animacja wejścia strony nie odsłaniała ramy */}
         <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-t-[24px] bg-background md:rounded-none">
           <main className={`flex-1 overflow-y-auto overflow-x-hidden p-3 pt-4 md:p-4 md:pb-4 z-0 relative w-full page-enter ${pathname.startsWith('/pracownicy/') || pathname.startsWith('/szablony-email/') ? 'pb-4' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}>
-            {children}
+            {isForbidden ? null : children}
           </main>
         </div>
         <ClientBottomNav

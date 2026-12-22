@@ -80,6 +80,16 @@ const loadFromStorage = (key: string): any | null => {
   return null;
 };
 
+/** Usuwa dane kadrowe zapisane w tej przeglądarce (np. po wcześniejszym logowaniu redaktora). */
+const clearStorage = () => {
+  if (typeof window === 'undefined') return;
+  try {
+    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // ignore storage errors
+  }
+};
+
 const saveToStorage = (key: string, data: any) => {
   if (typeof window === 'undefined') return;
   try {
@@ -340,7 +350,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     useEffect(() => {
-        if (!services || !currentUser) {
+        // Gość nie czyta bazy (blokują to też reguły): jego jedyny ekran bierze dane z /api/public/harmonogram.
+        const isGuest = !!currentUser && currentUser.role !== 'admin' && currentUser.role !== 'editor';
+        if (isGuest) clearStorage();
+        if (!services || !currentUser || isGuest) {
             setVoiceDataReady(false);
             setEmployees([]);
             setCars([]);
@@ -354,6 +367,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setClothingIssuances([]);
             setFingerprintAppointments([]);
             setTransfers([]);
+            setEmailTemplates([]);
+            setEmailLogs([]);
+            setNotes([]);
             if (authInitializedRef.current) {
                 setIsLoading(false);
             }

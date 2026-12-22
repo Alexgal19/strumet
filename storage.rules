@@ -3,10 +3,11 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // All paths are now private by default and require authentication.
-    // The Admin SDK used in API routes will bypass these rules.
+    // No direct access from the browser: archives and certificates hold employee data, and these rules
+    // cannot see the user's role (it lives in Realtime Database), so "signed in" would include guests.
+    // The Admin SDK used in API routes bypasses these rules.
     match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }

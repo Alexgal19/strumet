@@ -11,7 +11,7 @@ import { Database, Loader2, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getFirebaseServices } from "@/lib/firebase";
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import { ref, get, set } from "firebase/database";
+import { ref, set } from "firebase/database";
 import { useI18n } from "@/lib/i18n";
 import { LanguageToggle } from "@/components/language-toggle";
 
@@ -67,11 +67,9 @@ export default function RegisterPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
 
-      const usersRef = ref(db, 'users');
-      const snapshot = await get(usersRef);
-      const isFirstUser = !snapshot.exists() || snapshot.val() === null;
-      const role = isFirstUser ? 'admin' : 'guest';
-      
+      // Reguły bazy pozwalają założyć wyłącznie własny wpis gościa. Wyższą rolę nadaje administrator
+      // w Konfiguracji, a pierwszego administratora ustawia się ręcznie w konsoli Firebase.
+      const role = 'guest';
       await set(ref(db, `users/${user.uid}`), {
           email: user.email,
           role: role,
