@@ -3,7 +3,8 @@ import { defineMessages } from '../define';
 export default defineMessages({
   pl: {
     employeeNotes: 'Uwagi o pracownikach',
-    notesHint: 'Najnowsze uwagi są na górze. Wybierz daty, aby przeszukać historię, także wykonane.',
+    notesHint: 'To dni, w których są uwagi, także wykonane. Dotknij dnia albo nazwy miesiąca.',
+    notesNoDates: 'Nie ma jeszcze żadnych uwag.',
     needsAttention: 'Wymaga uwagi',
     notesFilter: 'Filtruj po dacie',
     showAll: 'Pokaż wszystkie ({count})',
@@ -12,11 +13,7 @@ export default defineMessages({
     noteRestore: 'Przywróć',
     noteUpdateError: 'Nie udało się zapisać zmiany.',
     notesNoneOpen: 'Brak uwag do wykonania.',
-    notesFrom: 'Od',
-    notesTo: 'Do',
-    notesEmpty: 'Brak uwag w wybranym zakresie dat.',
     notesLoadError: 'Nie udało się wczytać uwag.',
-    notesInvalidRange: 'Data początkowa nie może być późniejsza niż końcowa.',
 
     greeting: 'Dzień dobry — {date}',
     pageDesc: 'Podsumowanie dnia, kluczowe wskaźniki i nadchodzące zdarzenia.',
@@ -111,7 +108,8 @@ export default defineMessages({
   },
   en: {
     employeeNotes: 'Employee notes',
-    notesHint: 'Latest notes appear first. Choose dates to search the history, completed notes included.',
+    notesHint: 'These are the days with notes, completed ones included. Tap a day or a month name.',
+    notesNoDates: 'There are no notes yet.',
     needsAttention: 'Needs attention',
     notesFilter: 'Filter by date',
     showAll: 'Show all ({count})',
@@ -120,11 +118,7 @@ export default defineMessages({
     noteRestore: 'Restore',
     noteUpdateError: 'Could not save the change.',
     notesNoneOpen: 'No open notes.',
-    notesFrom: 'From',
-    notesTo: 'To',
-    notesEmpty: 'No notes in the selected date range.',
     notesLoadError: 'Could not load notes.',
-    notesInvalidRange: 'The start date must not be after the end date.',
 
     greeting: 'Good morning — {date}',
     pageDesc: 'Daily summary, key figures and upcoming events.',

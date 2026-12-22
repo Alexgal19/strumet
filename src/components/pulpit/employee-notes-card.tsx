@@ -5,11 +5,9 @@ import { onValue, ref, update } from 'firebase/database';
 import { CalendarSearch, Check } from 'lucide-react';
 import { getFirebaseServices } from '@/lib/firebase';
 import { formatDate } from '@/lib/date';
-import { useI18n } from '@/lib/i18n';
+import { getDateLocale, useI18n } from '@/lib/i18n';
 import { useToast } from '@/hooks/use-toast';
 import type { Employee, EmployeeNote } from '@/lib/types';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ListGroup, ListSection } from '@/components/ui/grouped-list';
 import { cn } from '@/lib/utils';
@@ -21,8 +19,7 @@ export function EmployeeNotesCard({ employees, canEdit = false }: { employees: E
   const { t } = useI18n();
   const { toast } = useToast();
   const [notes, setNotes] = useState<EmployeeNote[]>([]);
-  const [from, setFrom] = useState('');
-  const [to, setTo] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [filterOpen, setFilterOpen] = useState(false);
@@ -52,22 +49,39 @@ export function EmployeeNotesCard({ employees, canEdit = false }: { employees: E
     });
   }, []);
 
-  // Wykonane uwagi są ukryte; pojawiają się dopiero po wybraniu dat.
+  // Tylko dni, w których naprawdę są uwagi (także wykonane): najnowsze pierwsze, pogrupowane w miesiące.
+  const months = useMemo(() => {
+    const counts = new Map<string, number>();
+    notes.forEach(note => counts.set(note.date, (counts.get(note.date) ?? 0) + 1));
+    const byMonth = new Map<string, { date: string; count: number }[]>();
+    [...counts].sort(([a], [b]) => b.localeCompare(a)).forEach(([date, count]) => {
+      const month = date.slice(0, 7);
+      byMonth.set(month, [...(byMonth.get(month) ?? []), { date, count }]);
+    });
+    return [...byMonth].map(([month, days]) => ({ month, days }));
+  }, [notes]);
+  // Dzień, z którego usunięto ostatnią uwagę, przestaje filtrować
+  const active = useMemo(() => new Set(picked.filter(date => notes.some(note => note.date === date))), [picked, notes]);
+  const searching = active.size > 0;
+
+  // Wykonane uwagi są ukryte; pojawiają się dopiero po wybraniu dni.
   const filtered = useMemo(() => notes
-    .filter(note => (from || to || !note.completed) && (!from || note.date >= from) && (!to || note.date <= to))
+    .filter(note => (active.size > 0 ? active.has(note.date) : !note.completed))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || '')),
-  [notes, from, to]);
+  [notes, active]);
   const names = useMemo(() => new Map(employees.map(employee => [employee.id, employee.fullName])), [employees]);
-  const invalidRange = !!from && !!to && from > to;
-  const searching = !!from || !!to;
   const visible = searching || expanded ? filtered : filtered.slice(0, PREVIEW_COUNT);
 
   function toggleFilter() {
-    if (filterOpen) {
-      setFrom('');
-      setTo('');
-    }
+    if (filterOpen) setPicked([]);
     setFilterOpen(!filterOpen);
+  }
+
+  /** Zaznacza podane dni, a gdy wszystkie są już zaznaczone — odznacza je. */
+  function toggleDates(dates: string[]) {
+    setPicked(dates.every(date => active.has(date))
+      ? [...active].filter(date => !dates.includes(date))
+      : [...new Set([...active, ...dates])]);
   }
 
   async function setCompleted(id: string, completed: boolean) {
@@ -100,18 +114,35 @@ export function EmployeeNotesCard({ employees, canEdit = false }: { employees: E
     >
       {filterOpen && (
         <div className="space-y-2 rounded-2xl bg-secondary p-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0 space-y-1"><Label htmlFor="notes-from">{t('dashboard.notesFrom')}</Label><Input id="notes-from" className="min-w-0 w-full" type="date" value={from} onChange={e => setFrom(e.target.value)} /></div>
-            <div className="min-w-0 space-y-1"><Label htmlFor="notes-to">{t('dashboard.notesTo')}</Label><Input id="notes-to" className="min-w-0 w-full" type="date" value={to} onChange={e => setTo(e.target.value)} /></div>
-          </div>
-          <p className="text-xs text-muted-foreground">{t('dashboard.notesHint')}</p>
+          {months.length > 0 && (
+            <div className="max-h-64 space-y-3 overflow-y-auto">
+              {months.map(({ month, days }) => (
+                <div key={month} className="space-y-1.5">
+                  <button type="button" onClick={() => toggleDates(days.map(day => day.date))} aria-pressed={days.every(day => active.has(day.date))}
+                    className="flex min-h-9 items-center text-[13px] font-semibold text-foreground underline-offset-4 first-letter:uppercase hover:underline">
+                    {formatDate(`${month}-01`, 'LLLL yyyy', getDateLocale())}
+                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {days.map(({ date, count }) => (
+                      <button key={date} type="button" onClick={() => toggleDates([date])} aria-pressed={active.has(date)} aria-label={`${formatDate(date)} (${count})`}
+                        className={cn('flex h-10 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-sm font-medium tabular-nums transition-colors',
+                          active.has(date) ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50')}>
+                        {formatDate(date, 'dd.MM')}
+                        {count > 1 && <span className={cn('text-xs', active.has(date) ? 'opacity-90' : 'text-muted-foreground')}>×{count}</span>}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">{t(months.length > 0 ? 'dashboard.notesHint' : 'dashboard.notesNoDates')}</p>
         </div>
       )}
 
-      {invalidRange ? message(t('dashboard.notesInvalidRange'), true)
-        : error ? message(t('dashboard.notesLoadError'), true)
+      {error ? message(t('dashboard.notesLoadError'), true)
         : loading ? message(t('common.loading'))
-        : filtered.length === 0 ? message(t(searching ? 'dashboard.notesEmpty' : 'dashboard.notesNoneOpen'))
+        : filtered.length === 0 ? message(t('dashboard.notesNoneOpen'))
         : (
           <ListGroup>
             {visible.map(note => (

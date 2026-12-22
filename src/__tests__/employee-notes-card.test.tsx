@@ -37,17 +37,42 @@ describe('EmployeeNotesCard', () => {
     };
   });
 
-  it('filters both dates inclusively and preserves historical employee names', () => {
+  it('offers only the days that have notes and filters by the chosen ones', () => {
+    db.notes.c = { employeeId: '3', employeeFullName: 'Ewa', date: '2026-10-05', text: 'Stara uwaga', completed: true, createdAt: '2026-10-05T10:00:00Z' };
+    db.notes.d = { employeeId: '3', employeeFullName: 'Ewa', date: '2026-12-10', text: 'Czwarta uwaga', createdAt: '2026-12-10T09:00:00Z' };
     render(<EmployeeNotesCard employees={[{ id: '1', fullName: 'Anna Nowa' } as Employee]} />);
     expect(screen.getByText('Anna Nowa')).toBeTruthy();
     expect(screen.getByText('Jan')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
-    fireEvent.change(screen.getByLabelText('Od'), { target: { value: '2026-12-10' } });
-    fireEvent.change(screen.getByLabelText('Do'), { target: { value: '2026-12-10' } });
+    const days = screen.getAllByRole('button', { name: /^\d{2}\.\d{2}\.\d{4} \(\d+\)$/ }).map(button => button.getAttribute('aria-label'));
+    expect(days).toEqual(['10.12.2026 (2)', '01.12.2026 (1)', '05.10.2026 (1)']);
+
+    fireEvent.click(screen.getByRole('button', { name: '10.12.2026 (2)' }));
     expect(screen.queryByText('Pierwsza uwaga')).toBeNull();
     expect(screen.getByText('Druga uwaga')).toBeTruthy();
-    fireEvent.change(screen.getByLabelText('Do'), { target: { value: '2026-12-09' } });
-    expect(screen.getByRole('alert').textContent).toContain('Data początkowa');
+    expect(screen.getByText('Czwarta uwaga')).toBeTruthy();
+
+    // drugi dzień dokłada się do wyboru, także z uwagą wykonaną
+    fireEvent.click(screen.getByRole('button', { name: '05.10.2026 (1)' }));
+    expect(screen.getByText('Stara uwaga')).toBeTruthy();
+    expect(screen.getByText('Druga uwaga')).toBeTruthy();
+
+    // zamknięcie filtra czyści wybór
+    fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
+    expect(screen.queryByText('Stara uwaga')).toBeNull();
+    expect(screen.getByText('Pierwsza uwaga')).toBeTruthy();
+  });
+
+  it('selects and clears a whole month', () => {
+    db.notes.c = { employeeId: '3', employeeFullName: 'Ewa', date: '2026-10-05', text: 'Stara uwaga', completed: true, createdAt: '2026-10-05T10:00:00Z' };
+    render(<EmployeeNotesCard employees={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
+    fireEvent.click(screen.getByRole('button', { name: 'październik 2026' }));
+    expect(screen.getByText('Stara uwaga')).toBeTruthy();
+    expect(screen.queryByText('Druga uwaga')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'październik 2026' }));
+    expect(screen.queryByText('Stara uwaga')).toBeNull();
+    expect(screen.getByText('Druga uwaga')).toBeTruthy();
   });
 
   it('hides a completed note until dates are chosen and lets it be restored', async () => {
@@ -58,11 +83,11 @@ describe('EmployeeNotesCard', () => {
     expect(screen.getByText('Pierwsza uwaga')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
-    fireEvent.change(screen.getByLabelText('Od'), { target: { value: '2026-12-10' } });
+    fireEvent.click(screen.getByRole('button', { name: '10.12.2026 (1)' }));
     expect(screen.getByText('Druga uwaga')).toBeTruthy();
 
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Przywróć' })); });
-    fireEvent.change(screen.getByLabelText('Od'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: '10.12.2026 (1)' }));
     expect(screen.getByText('Druga uwaga')).toBeTruthy();
     expect(db.notes.b.completedAt).toBeNull();
   });
