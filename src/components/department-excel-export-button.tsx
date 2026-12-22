@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -12,7 +12,9 @@ import { format } from 'date-fns';
 
 
 import { t } from '@/lib/i18n';
-interface DepartmentExcelExportButtonProps {
+interface DepartmentExportDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   employees: Employee[];
   departments: string[];
   columns: { key: keyof Employee; name: string }[];
@@ -20,8 +22,7 @@ interface DepartmentExcelExportButtonProps {
 
 const DATE_KEYS: (keyof Employee)[] = ['hireDate', 'terminationDate', 'contractEndDate'];
 
-export function DepartmentExcelExportButton({ employees, departments, columns }: DepartmentExcelExportButtonProps) {
-  const [open, setOpen] = useState(false);
+export function DepartmentExportDialog({ open, onOpenChange: setOpen, employees, departments, columns }: DepartmentExportDialogProps) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [isExporting, setIsExporting] = useState(false);
 
@@ -43,10 +44,10 @@ export function DepartmentExcelExportButton({ employees, departments, columns }:
     }
   };
 
-  const handleOpen = () => {
-    setSelected(new Set(sortedDepartments));
-    setOpen(true);
-  };
+  // Po każdym otwarciu zaznaczone są wszystkie działy.
+  useEffect(() => {
+    if (open) setSelected(new Set(sortedDepartments));
+  }, [open, sortedDepartments]);
 
   const handleExport = async () => {
     if (selected.size === 0) return;
@@ -105,12 +106,6 @@ export function DepartmentExcelExportButton({ employees, departments, columns }:
   const someSelected = selected.size > 0 && !allSelected;
 
   return (
-    <>
-      <Button variant="outline" className="min-h-12 md:min-h-10" onClick={handleOpen} disabled={employees.length === 0}>
-        <FileDown className="mr-2 h-4 w-4" />
-        {t('importx.exportByDepartment')}
-      </Button>
-
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -167,6 +162,5 @@ export function DepartmentExcelExportButton({ employees, departments, columns }:
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </>
   );
 }

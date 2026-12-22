@@ -1,8 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Download, Loader2 } from 'lucide-react';
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { useToast } from '@/hooks/use-toast';
@@ -10,12 +8,7 @@ import type { Employee } from '@/lib/types';
 import { certificateViewUrl, certificateExt } from '@/lib/certificate-url';
 
 import { t } from '@/lib/i18n';
-interface BulkCertDownloadButtonProps {
-    employees: Employee[];
-    className?: string;
-}
-
-export function BulkCertDownloadButton({ employees, className }: BulkCertDownloadButtonProps) {
+export function useCertificateDownload(employees: Employee[]) {
     const [isDownloading, setIsDownloading] = useState(false);
     const { toast } = useToast();
 
@@ -59,10 +52,5 @@ export function BulkCertDownloadButton({ employees, className }: BulkCertDownloa
         }
     };
 
-    return (
-        <Button onClick={handleDownload} disabled={isDownloading} className={className} variant="outline" size="sm">
-            {isDownloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-            {t('importx.downloadCertificates')}
-        </Button>
-    );
+    return { download: handleDownload, isDownloading };
 }

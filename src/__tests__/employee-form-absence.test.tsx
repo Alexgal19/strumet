@@ -70,7 +70,7 @@ describe('EmployeeForm — wybór typu nieobecności', () => {
       { id: 'a2', employeeId: 'e1', date: format(new Date(), 'yyyy-MM-16') },
     ];
     openAbsencePopover();
-    expect(day15().className).toContain('absence-blink-vacation');
-    expect(screen.getByRole('gridcell', { name: '16' }).className).toContain('absence-blink-unreported');
+    expect(day15().className).toContain('absence-tint-vacation');
+    expect(screen.getByRole('gridcell', { name: '16' }).className).toContain('absence-tint-unreported');
   });
 });

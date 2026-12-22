@@ -483,7 +483,7 @@ export function HarmonogramView({
         </div>
         <div className="flex flex-wrap items-center gap-4 text-[13px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="animate-absence-blink inline-block h-3 w-3 rounded" />
+            <span className="shortage-tint inline-block h-3 w-3 rounded" />
             {t('schedule.absentHoverToSeeWho')}
           </span>
           <span className="flex items-center gap-1.5">
@@ -984,7 +984,7 @@ function CellWithTooltip({
       className={
         'px-1 py-1.5 text-center tabular-nums text-[13px]' +
         (cell.absentees.length > 0
-          ? ' animate-absence-blink font-semibold'
+          ? ' shortage-tint font-semibold'
           : cell.vacationers.length > 0
             ? ' bg-pink-500/25'
             : cell.terminating && cell.terminating.length > 0
@@ -1035,7 +1035,7 @@ function EmployeeCellWithTooltip({
 
   if (cell.statusType === 'absent') {
     displayContent = '0';
-    cellClass += ' animate-absence-blink font-bold text-destructive';
+    cellClass += ' shortage-tint font-bold text-destructive';
   } else if (cell.statusType === 'vacation') {
     displayContent = '0';
     cellClass += ' bg-pink-500/25 font-medium text-pink-600 dark:text-pink-400';
@@ -1130,7 +1130,7 @@ function TooltipPanel({
       )}
       {absentees.length > 0 && (
         <div>
-          <p className="animate-absence-blink px-3 py-1.5 text-[13px] font-semibold text-destructive">
+          <p className="shortage-tint px-3 py-1.5 text-[13px] font-semibold text-destructive">
             {t('schedule.absentCount', { count: absentees.length })}
           </p>
           <AbsenceTooltipTable

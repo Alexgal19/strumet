@@ -206,9 +206,8 @@ export function AttendanceExcelExportButton({
     };
 
     return (
-        <Button variant="outline" onClick={handleExport} disabled={employees.length === 0}>
-            <FileDown className="mr-2 h-4 w-4" />
-            {t('attendance.exportReportExcel')}
+        <Button variant="outline" size="icon" className="h-10 w-10 shrink-0 rounded-xl bg-card" onClick={handleExport} disabled={employees.length === 0} aria-label={t('attendance.exportReportExcel')} title={t('attendance.exportReportExcel')}>
+            <FileDown className="h-4 w-4" />
         </Button>
     );
 }

@@ -13,14 +13,14 @@ export function getAbsenceType(absence: Pick<Absence, 'type'> | undefined | null
 
 interface AbsenceTypeMeta {
   labelKey: TranslationKey;
-  /** Klasy migania (tło + ramka) — definicje w globals.css. */
-  blink: string;
+  /** Klasy stałego podświetlenia (tło + ramka) — definicje w globals.css. */
+  tint: string;
   /** Pełna kropka koloru typu. */
   dot: string;
 }
 
 export const ABSENCE_TYPE_META: Record<AbsenceType, AbsenceTypeMeta> = {
-  unreported: { labelKey: 'employee.absenceTypeUnreported', blink: 'absence-blink absence-blink-unreported', dot: 'bg-red-500' },
-  sick: { labelKey: 'employee.absenceTypeSick', blink: 'absence-blink absence-blink-sick', dot: 'bg-yellow-400' },
-  vacation: { labelKey: 'employee.absenceTypeVacation', blink: 'absence-blink absence-blink-vacation', dot: 'bg-green-500' },
+  unreported: { labelKey: 'employee.absenceTypeUnreported', tint: 'absence-tint absence-tint-unreported', dot: 'bg-red-500' },
+  sick: { labelKey: 'employee.absenceTypeSick', tint: 'absence-tint absence-tint-sick', dot: 'bg-yellow-400' },
+  vacation: { labelKey: 'employee.absenceTypeVacation', tint: 'absence-tint absence-tint-vacation', dot: 'bg-green-500' },
 };

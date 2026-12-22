@@ -4,6 +4,10 @@ export default defineMessages({
   pl: {
     employeeNotes: 'Uwagi o pracownikach',
     notesHint: 'Najnowsze uwagi są na górze. Wybierz daty, aby przeszukać historię, także wykonane.',
+    needsAttention: 'Wymaga uwagi',
+    notesFilter: 'Filtruj po dacie',
+    showAll: 'Pokaż wszystkie ({count})',
+    plannedVacations: 'Zaplanowane urlopy',
     noteDone: 'Wykonane',
     noteRestore: 'Przywróć',
     noteUpdateError: 'Nie udało się zapisać zmiany.',
@@ -108,6 +112,10 @@ export default defineMessages({
   en: {
     employeeNotes: 'Employee notes',
     notesHint: 'Latest notes appear first. Choose dates to search the history, completed notes included.',
+    needsAttention: 'Needs attention',
+    notesFilter: 'Filter by date',
+    showAll: 'Show all ({count})',
+    plannedVacations: 'Planned leave',
     noteDone: 'Done',
     noteRestore: 'Restore',
     noteUpdateError: 'Could not save the change.',

@@ -2,13 +2,13 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { LogIn, Menu } from 'lucide-react';
+import { LogIn, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile, useHasMounted } from '@/hooks/use-mobile';
 import { useAppContext } from '@/context/app-context';
 import { useI18n } from '@/lib/i18n';
 
-import { getNavRole, getPrimaryItems, isNavItemActive } from './app-navigation';
+import { getNavRole, getPrimaryItems, isMenuItemActive } from './app-navigation';
 
 interface AppBottomNavProps {
   pathname: string;
@@ -28,69 +28,50 @@ const AppBottomNav = ({ pathname, onOpenMenu }: AppBottomNavProps) => {
 
   const role = getNavRole(isAdmin, isEditor);
   const primaryItems = getPrimaryItems(role);
-  const moreActive = !primaryItems.some((item) => isNavItemActive(pathname, item.href));
+  const moreActive = !primaryItems.some((item) => isMenuItemActive(pathname, item));
+
+  const tabClass = 'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] py-1.5 transition-colors duration-150';
+  const activeClass = 'bg-accent text-accent-foreground';
+  const labelClass = 'max-w-full truncate text-[11px] font-semibold leading-none tracking-tight';
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
-      {/* Safe area + background */}
-      <div className="bg-card/95 backdrop-blur-md border-t border-border/80 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(15,23,42,0.04)] dark:shadow-[0_-2px_12px_rgba(0,0,0,0.3)]">
-        <nav aria-label={t('nav.bottomNav')} className="flex w-full items-stretch justify-around px-1.5 max-w-md mx-auto">
+    // Pływająca pigułka nad treścią — puste miejsce obok niej nie przechwytuje dotyku
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:hidden">
+        <nav aria-label={t('nav.bottomNav')} className="pointer-events-auto mx-auto flex w-full max-w-md items-stretch gap-1 rounded-[26px] border border-border bg-card p-1.5 shadow-[0_8px_30px_rgba(60,30,10,0.18)]">
           {primaryItems.map((item) => {
             const Icon = item.icon;
-            const isActive = isNavItemActive(pathname, item.href);
+            const isActive = isMenuItemActive(pathname, item);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 prefetch
                 aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] transition-colors duration-150',
-                  isActive ? 'text-primary' : 'text-muted-foreground'
-                )}
+                className={cn(tabClass, isActive ? activeClass : 'text-muted-foreground')}
               >
-                {isActive && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[2.5px] w-8 rounded-b-full bg-primary" />
-                )}
-                <span className={cn(
-                  'flex items-center justify-center w-11 h-7 rounded-lg transition-colors duration-150',
-                  isActive ? 'bg-primary/10' : ''
-                )}>
-                  <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.2 : 1.75} />
-                </span>
-                <span className={cn(
-                  'text-[11px] font-medium tracking-tight transition-colors',
-                  isActive ? 'text-primary font-semibold' : 'text-muted-foreground'
-                )}>
-                  {t(item.shortLabel ?? item.label)}
-                </span>
+                <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.75} />
+                <span className={labelClass}>{t(item.shortLabel ?? item.label)}</span>
               </Link>
             );
           })}
 
           {role === 'guest' ? (
-            <Link href="/login" className="relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] text-muted-foreground">
-              <span className="flex h-7 w-11 items-center justify-center rounded-lg"><LogIn className="h-[19px] w-[19px]" /></span>
-              <span className="text-[11px] font-medium tracking-tight">{t('nav.login')}</span>
+            <Link href="/login" className={cn(tabClass, 'text-muted-foreground')}>
+              <LogIn className="h-[22px] w-[22px]" strokeWidth={1.75} />
+              <span className={labelClass}>{t('nav.login')}</span>
             </Link>
           ) : (
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            aria-label={t('nav.moreSections')}
-            className={cn('relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 min-h-[56px] hover:text-foreground transition-colors duration-150', moreActive ? 'text-primary' : 'text-muted-foreground')}
-          >
-            {moreActive && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 h-[2.5px] w-8 rounded-b-full bg-primary" />
-            )}
-            <span className={cn("relative flex items-center justify-center w-11 h-7 rounded-lg", moreActive && "bg-primary/10")}>
-              <Menu className="h-[19px] w-[19px]" strokeWidth={moreActive ? 2.2 : 1.75} />
-            </span>
-            <span className={cn("text-[11px] font-medium tracking-tight", moreActive && "font-semibold")}>{t('nav.more')}</span>
-          </button>
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              aria-label={t('nav.moreSections')}
+              className={cn(tabClass, moreActive ? activeClass : 'text-muted-foreground')}
+            >
+              <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={moreActive ? 2.2 : 1.75} />
+              <span className={labelClass}>{t('nav.more')}</span>
+            </button>
           )}
         </nav>
-      </div>
     </div>
   );
 };

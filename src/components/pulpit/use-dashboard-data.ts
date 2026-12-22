@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { startOfDay, endOfDay, isWithinInterval, subDays } from 'date-fns';
 import { parseMaybeDate } from '@/lib/date';
-import type { AppNotification, Employee, StatsSnapshot } from '@/lib/types';
+import type { Employee, StatsSnapshot } from '@/lib/types';
 import { useI18n } from '@/lib/i18n';
 
 const CHART_COLORS = [
@@ -38,11 +38,10 @@ export type TurnoverRate = {
 
 type UseDashboardDataArgs = {
   activeEmployees: Employee[];
-  notifications: AppNotification[];
   statsHistory: StatsSnapshot[];
 };
 
-export function useDashboardData({ activeEmployees, notifications, statsHistory }: UseDashboardDataArgs) {
+export function useDashboardData({ activeEmployees, statsHistory }: UseDashboardDataArgs) {
   const { tp } = useI18n();
   const today = useMemo(() => startOfDay(new Date()), []);
 
@@ -165,18 +164,6 @@ export function useDashboardData({ activeEmployees, notifications, statsHistory 
       );
   }, [activeEmployees, today, onVacation]);
 
-  // --- Notifications (last 5) ---
-  const recentNotifications = useMemo(() => {
-    return [...notifications]
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      )
-      .slice(0, 5);
-  }, [notifications]);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
   return {
     stats,
     departmentData,
@@ -185,7 +172,5 @@ export function useDashboardData({ activeEmployees, notifications, statsHistory 
     turnoverRate,
     onVacation,
     upcomingVacations,
-    recentNotifications,
-    unreadCount,
   };
 }

@@ -1,18 +1,16 @@
-
 'use client';
 
-import React, { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import React, { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Initials, StatusChip } from '@/components/ui/grouped-list';
 import { Employee, Absence } from '@/lib/types';
 import { getAbsenceType } from '@/lib/absence-types';
-import { startOfMonth, endOfMonth, eachDayOfInterval, format, isWeekend, isSameDay } from 'date-fns';
-import { getDateLocale } from '@/lib/i18n';
+import { startOfMonth, endOfMonth, eachDayOfInterval, format, isWeekend, isSameDay, getDay } from 'date-fns';
+import { useI18n } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
-import { UserX } from 'lucide-react';
+import { ChevronRight, UserX } from 'lucide-react';
 
-import { t } from '@/lib/i18n';
 interface EmployeeAttendanceCardProps {
     employee: Employee;
     absences: Absence[];
@@ -21,6 +19,7 @@ interface EmployeeAttendanceCardProps {
     onToggleAbsence: (employeeId: string, date: string, isAbsent: boolean) => void;
 }
 
+/** Wiersz listy obecności; kalendarz miesiąca rozwija się po dotknięciu. */
 export const EmployeeAttendanceCard: React.FC<EmployeeAttendanceCardProps> = ({
     employee,
     absences,
@@ -28,9 +27,13 @@ export const EmployeeAttendanceCard: React.FC<EmployeeAttendanceCardProps> = ({
     holidays,
     onToggleAbsence,
 }) => {
+    const { t, tp, dateLocale } = useI18n();
+    const [open, setOpen] = useState(false);
     const monthStart = startOfMonth(currentDate);
     const monthEnd = endOfMonth(currentDate);
     const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
+    // Kalendarz zaczyna się od poniedziałku.
+    const leadingBlanks = (getDay(monthStart) + 6) % 7;
 
     const employeeAbsences = useMemo(() => {
         return absences.filter(a => a.employeeId === employee.id);
@@ -48,7 +51,7 @@ export const EmployeeAttendanceCard: React.FC<EmployeeAttendanceCardProps> = ({
     }, [days, holidays]);
 
     const absencePercentage = workingDaysInMonth > 0 ? (totalAbsencesInMonth / workingDaysInMonth) * 100 : 0;
-    
+
     const handleDayClick = (day: Date) => {
         const dateString = format(day, 'yyyy-MM-dd');
         const isCurrentlyAbsent = employeeAbsences.some(a => a.date === dateString);
@@ -58,67 +61,80 @@ export const EmployeeAttendanceCard: React.FC<EmployeeAttendanceCardProps> = ({
 
     const todayString = format(new Date(), 'yyyy-MM-dd');
     const isAbsentToday = employeeAbsences.some(a => a.date === todayString);
+    const todayLabel = isAbsentToday ? t('attendance.markedAbsentTodayClickTo') : t('attendance.markAsAbsentToday');
 
     return (
-        <Card className="flex flex-col">
-            <CardHeader className="space-y-3">
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-2">
-                    <div className="min-w-0">
-                        <CardTitle className="text-base truncate">{employee.fullName}</CardTitle>
-                        <CardDescription className="text-xs truncate">{employee.jobTitle} - {employee.department}</CardDescription>
+        <div>
+            <div className="flex items-center gap-2 pl-3 pr-2">
+                <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-[60px] min-w-0 flex-1 items-center gap-3 py-1.5 text-left">
+                    <Initials name={employee.fullName} />
+                    <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 text-[15px] font-medium leading-snug [overflow-wrap:anywhere]">{employee.fullName}</span>
+                        <span className="block truncate text-[13px] text-muted-foreground">{[employee.department, employee.jobTitle].filter(Boolean).join(' · ')}</span>
+                    </span>
+                    {totalAbsencesInMonth > 0 && <StatusChip tone="gray">{tp('dashboard.days', totalAbsencesInMonth)}</StatusChip>}
+                    <ChevronRight className={cn('h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform', open && 'rotate-90')} />
+                </button>
+                <Button
+                    variant={isAbsentToday ? 'destructive' : 'ghost'}
+                    size="icon"
+                    className={cn('h-11 w-11 shrink-0 rounded-full', !isAbsentToday && 'text-muted-foreground')}
+                    title={todayLabel}
+                    aria-label={todayLabel}
+                    aria-pressed={isAbsentToday}
+                    onClick={() => {
+                        haptic(10);
+                        onToggleAbsence(employee.id, todayString, isAbsentToday);
+                    }}
+                >
+                    <UserX className="h-5 w-5" />
+                </Button>
+            </div>
+
+            {open && (
+                <div className="px-3 pb-3">
+                    <div className="mx-auto max-w-sm">
+                        <div aria-hidden="true" className="grid grid-cols-7 text-center text-[11px] font-semibold uppercase text-muted-foreground">
+                            {Array.from({ length: 7 }, (_, i) => (
+                                <span key={i}>{format(new Date(2024, 0, 1 + i), 'EEEEEE', { locale: dateLocale })}</span>
+                            ))}
+                        </div>
+                        <div className="mt-1 grid grid-cols-7 gap-0.5">
+                            {Array.from({ length: leadingBlanks }, (_, i) => <span key={`blank-${i}`} />)}
+                            {days.map(day => {
+                                const dateString = format(day, 'yyyy-MM-dd');
+                                const absence = employeeAbsences.find(a => a.date === dateString);
+                                const isAbsent = !!absence;
+                                const absenceType = getAbsenceType(absence);
+                                const isOff = isWeekend(day) || holidays.some(h => isSameDay(h, day));
+
+                                return (
+                                    <Button
+                                        key={dateString}
+                                        variant={isAbsent && absenceType === 'unreported' ? 'destructive' : 'ghost'}
+                                        size="icon"
+                                        aria-pressed={isAbsent}
+                                        className={cn(
+                                            'mx-auto h-10 w-10 rounded-full text-sm tabular-nums',
+                                            isOff && !isAbsent && 'text-muted-foreground/60',
+                                            dateString === todayString && 'ring-2 ring-primary/50',
+                                            absenceType === 'sick' && isAbsent && 'bg-yellow-400 text-black hover:bg-yellow-400/90',
+                                            absenceType === 'vacation' && isAbsent && 'bg-green-500 text-white hover:bg-green-500/90'
+                                        )}
+                                        onClick={() => handleDayClick(day)}
+                                    >
+                                        {format(day, 'd')}
+                                    </Button>
+                                )
+                            })}
+                        </div>
+                        <p className="mt-2 flex justify-between text-xs text-muted-foreground">
+                            <span>{t('attendance.absences')} <strong>{totalAbsencesInMonth}</strong></span>
+                            <span>{t('attendance.absenceRate')} <strong>{absencePercentage.toFixed(2)}%</strong></span>
+                        </p>
                     </div>
-                    <Button
-                        variant={isAbsentToday ? 'destructive' : 'outline'}
-                        size="sm"
-                        className={cn('shrink-0 h-10 sm:h-8 w-full sm:w-auto gap-1.5', !isAbsentToday && 'text-muted-foreground')}
-                        title={isAbsentToday ? t('attendance.markedAbsentTodayClickTo') : t('attendance.markAsAbsentToday')}
-                        onClick={() => {
-                            haptic(10);
-                            onToggleAbsence(employee.id, todayString, isAbsentToday);
-                        }}
-                    >
-                        <UserX className="h-4 w-4" />
-                        {isAbsentToday ? t('attendance.absentToday') : t('attendance.absent')}
-                    </Button>
                 </div>
-            </CardHeader>
-            <CardContent className="flex-grow">
-                <div className="grid grid-cols-7 gap-0.5 md:gap-1">
-                    {days.map(day => {
-                        const dateString = format(day, 'yyyy-MM-dd');
-                        const absence = employeeAbsences.find(a => a.date === dateString);
-                        const isAbsent = !!absence;
-                        const absenceType = getAbsenceType(absence);
-                        const isHoliday = holidays.some(h => isSameDay(h, day));
-                        const isWknd = isWeekend(day);
-                        
-                        return (
-                            <Button
-                                key={dateString}
-                                variant={isAbsent && absenceType === 'unreported' ? 'destructive' : isAbsent ? 'outline' : isWknd || isHoliday ? 'ghost' : 'outline'}
-                                size="icon"
-                                className={cn(
-                                    "h-10 w-full max-w-10 md:h-8 md:w-8 rounded-full text-sm md:text-xs",
-                                    (isWknd || isHoliday) && !isAbsent && "text-muted-foreground",
-                                    isAbsent && absenceType === 'unreported' && "text-destructive-foreground",
-                                    absenceType === 'sick' && isAbsent && "border-yellow-500 bg-yellow-400 text-black hover:bg-yellow-400/90",
-                                    absenceType === 'vacation' && isAbsent && "border-green-600 bg-green-500 text-white hover:bg-green-500/90"
-                                )}
-                                onClick={() => handleDayClick(day)}
-                            >
-                                {format(day, 'd')}
-                            </Button>
-                        )
-                    })}
-                </div>
-            </CardContent>
-            <CardFooter className="text-xs text-muted-foreground justify-between">
-                <div className="flex items-center gap-1">
-                    <UserX className="h-3 w-3"/>
-                    <span>{t('attendance.absences')} <strong>{totalAbsencesInMonth}</strong></span>
-                </div>
-                 <span>{t('attendance.absenceRate')} <strong>{absencePercentage.toFixed(2)}%</strong></span>
-            </CardFooter>
-        </Card>
+            )}
+        </div>
     );
 };

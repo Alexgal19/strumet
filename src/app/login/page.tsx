@@ -155,7 +155,6 @@ export default function LoginPage() {
             <p className="font-heading text-lg font-bold tracking-tight text-white leading-none">
               Baza<span className="text-[#f26b58]">-ST</span>
             </p>
-            <p className="mt-1 text-xs font-medium text-zinc-400">Strumet Kadry</p>
           </div>
         </div>
 

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,7 +11,7 @@ import { Employee, Absence, AbsenceType } from '@/lib/types';
 import { ABSENCE_TYPE_META, getAbsenceType } from '@/lib/absence-types';
 import { format, subDays, startOfMonth, endOfMonth, isWithinInterval, parseISO } from 'date-fns';
 import { useI18n } from '@/lib/i18n';
-import { Building, CalendarDays, ChevronRight, UserX, Users, BarChart3 } from 'lucide-react';
+import { Building, CalendarDays, UserX, Users, BarChart3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface AbsentOverviewProps {
@@ -180,7 +179,7 @@ export function AbsentOverview({ employees, historicalEmployees = employees, abs
                         key={person.id}
                         className={cn(
                           'flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1 rounded-xl border p-3',
-                          ABSENCE_TYPE_META[type].blink
+                          ABSENCE_TYPE_META[type].tint
                         )}
                       >
                         <div className="min-w-0">
@@ -202,12 +201,6 @@ export function AbsentOverview({ employees, historicalEmployees = employees, abs
               ))}
             </div>
           )}
-          <Button asChild variant="ghost" size="sm" className="mt-4 -ml-2 text-primary">
-            <Link href="/odwiedzalnosc">
-              {t('dashboard.manageAttendance')}
-              <ChevronRight className="ml-1 h-4 w-4" />
-            </Link>
-          </Button>
         </CardContent>
       </Card>
 

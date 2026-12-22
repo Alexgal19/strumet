@@ -16,7 +16,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,27 +27,27 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { MoreHorizontal, PlusCircle, Trash2, Printer } from 'lucide-react';
+import { PlusCircle, Printer } from 'lucide-react';
 import type { Employee, ClothingIssuance } from '@/lib/types';
 import { ClothingIssuancePrintForm } from '@/components/clothing-issuance-print-form';
 import { PageHeader } from '@/components/page-header';
 import { ExcelImportButton } from '@/components/excel-import-button';
 import { HireDateImportButton } from '@/components/hire-date-import-button';
 import { ContractEndDateImportButton } from '@/components/contract-end-date-import-button';
-import { DepartmentExcelExportButton } from '@/components/department-excel-export-button';
+import { ExportButton, useEmployeeExports } from '@/components/employees-export';
+import { ListMenu, ListMenuDivider, ListMenuExports, ListMenuLabel } from '@/components/list-menu';
 import { useAppContext } from '@/context/app-context';
 import { useEmployees } from '@/hooks/use-employees';
 import { useI18n, rich } from '@/lib/i18n';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useRouter } from 'next/navigation';
+import { EmployeesSwitch } from '@/components/employees-switch';
 import { EmployeeTable } from '../employees/employee-table';
 import { EmployeeForm } from '@/components/employee-form';
 import { TerminateEmployeeDialog } from '@/components/terminate-employee-dialog';
 import { LegalizationEmailDialog } from '@/components/legalization-email-dialog';
 import { AbsenceEmailDialog } from '@/components/absence-email-dialog';
 import { EmployeeTimeline } from '@/components/employee-timeline';
-import { BulkCertDownloadButton } from '@/components/bulk-cert-download-button';
 
 const exportColumns = [
   { key: 'fullName' as keyof Employee, name: 'Nazwisko i imię' },
@@ -69,8 +68,8 @@ const exportColumns = [
 ];
 
 export default function AktywniPage() {
-  const { config, isLoading: isContextLoading, handleTerminateEmployee, handleDeleteAllHireDates, handleDeleteAllEmployees, handleDeleteEmployeePermanently, handleSaveEmployee } = useAppContext();
-  // Pracownik na urlopie NIE znika z listy — wiersz pulsuje na różowo (patrz employee-table/columns)
+  const { config, isLoading: isContextLoading, handleTerminateEmployee, handleDeleteEmployeePermanently, handleSaveEmployee } = useAppContext();
+  // Pracownik na urlopie NIE znika z listy — wiersz ma plakietkę „Urlop”
   const { employees: activeEmployees, isLoading: isEmployeesLoading } = useEmployees('aktywny');
   const router = useRouter();
   const { t } = useI18n();
@@ -81,7 +80,6 @@ export default function AktywniPage() {
   const [clothingPrintData, setClothingPrintData] = useState<{ employee: Employee; issuance: ClothingIssuance } | null>(null);
   
   const [editingEmployee, setEditingEmployee] = useState<Employee | 'new' | null>(null);
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
   const [hireWeekOnly, setHireWeekOnly] = useState(false);
 
   // Deep link z Pulpitu: /aktywni?zatrudnienie=tydzien
@@ -93,6 +91,23 @@ export default function AktywniPage() {
   const visibleEmployees = useMemo(
     () => (hireWeekOnly ? activeEmployees.filter((employee) => isInWeek(employee.hireDate)) : activeEmployees),
     [activeEmployees, hireWeekOnly]
+  );
+
+  const exports = useEmployeeExports({
+    employees: visibleEmployees,
+    columns: exportColumns,
+    fileName: 'aktywni_pracownicy',
+    departments: config.departments?.map(d => d.name) ?? [],
+    certificates: true,
+  });
+
+  const importItems = (
+    <>
+      <ListMenuLabel>{t('employee.importUpdate')}</ListMenuLabel>
+      <ExcelImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
+      <HireDateImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
+      <ContractEndDateImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
+    </>
   );
 
   const clearHireWeekFilter = () => {
@@ -164,77 +179,13 @@ export default function AktywniPage() {
   return (
     <div className="flex h-full w-full flex-col px-4 pt-4 md:px-6 md:pt-5">
           <PageHeader
-            title={t('employee.activeTitle')}
-            description={t('employee.activeDesc')}
+            title={t('nav.aktywniShort')}
           >
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <DepartmentExcelExportButton
-                employees={visibleEmployees}
-                departments={config.departments?.map(d => d.name) ?? []}
-                columns={exportColumns}
-              />
-              <Popover open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="icon" title={t('employee.moreOptions')} className="h-12 w-12 md:h-10 md:w-10">
-                    <MoreHorizontal className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-64 p-2 flex flex-col gap-1" align="end">
-                  <div className="text-xs font-semibold text-muted-foreground px-2 py-1.5">{t('employee.importUpdate')}</div>
-                  <ExcelImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
-                  <HireDateImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
-                  <ContractEndDateImportButton variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" />
-
-                  <div className="my-1 h-px bg-border" />
-                  <div className="text-xs font-semibold text-muted-foreground px-2 py-1.5">{t('employee.bulkManagement')}</div>
-
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" className="w-full justify-start min-h-12 md:min-h-9 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => setIsMoreOpen(false)}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {t('employee.deleteHireDates')}
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {t('employee.deleteHireDatesDesc')}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDeleteAllHireDates}>{t('employee.continue')}</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button variant="ghost" className="w-full justify-start min-h-12 md:min-h-9 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => setIsMoreOpen(false)}>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {t('employee.deleteAllEmployees')}
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {t('employee.deleteAllDesc')}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                        <AlertDialogAction onClick={handleDeleteAllEmployees}>{t('employee.continue')}</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </PopoverContent>
-              </Popover>
-
-              <BulkCertDownloadButton employees={visibleEmployees} className="hidden md:inline-flex" />
-
-              <Button onClick={handleAddNew} className="hidden md:inline-flex">
+            <EmployeesSwitch className="w-full md:mr-2 md:w-auto" />
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
+              <ExportButton actions={exports.actions} />
+              <ListMenu>{() => importItems}</ListMenu>
+              <Button onClick={handleAddNew}>
                 <PlusCircle className="mr-2 h-4 w-4" />
                 {t('employee.addEmployee')}
               </Button>
@@ -245,7 +196,7 @@ export default function AktywniPage() {
           <Button
             onClick={handleAddNew}
             size="icon"
-            className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 h-14 w-14 rounded-full shadow-lg shadow-primary/30 md:hidden"
+            className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 h-14 w-14 rounded-full shadow-lg shadow-primary/30 md:hidden"
             title={t('employee.addEmployee')}
           >
             <PlusCircle className="h-6 w-6" />
@@ -276,9 +227,22 @@ export default function AktywniPage() {
                 onDuplicate={handleDuplicateEmployee}
                 exportColumns={exportColumns}
                 exportFileName="aktywni_pracownicy"
+                toolbarActions={
+                  <ListMenu>
+                    {(close) => (
+                      <>
+                        <ListMenuExports actions={exports.actions} close={close} />
+                        <ListMenuDivider />
+                        {importItems}
+                      </>
+                    )}
+                  </ListMenu>
+                }
                 initialSorting={[{ id: 'hireDate', desc: true }]}
              />
           </div>
+
+          {exports.dialog}
 
           <TerminateEmployeeDialog
             employee={terminatingEmployee}

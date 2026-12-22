@@ -7,35 +7,39 @@ interface PageHeaderProps {
   children?: React.ReactNode;
   className?: string;
   icon?: React.ReactNode;
+  /** Opisy są domyślnie ukryte; włącz tylko gdy tekst niesie informację (np. brak dostępu). */
+  showDescription?: boolean;
+  /** Krótka linia nad tytułem (np. data na pulpicie). */
+  eyebrow?: string;
 }
 
-export function PageHeader({ title, description, children, className, icon }: PageHeaderProps) {
+export function PageHeader({ title, description, children, className, icon, showDescription, eyebrow }: PageHeaderProps) {
   return (
-    <header className={cn('mb-4 sm:mb-6', className)}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
-        <div className="min-w-0 flex items-center gap-3">
+    <header className={cn('mb-3 sm:mb-5 empty:hidden', className)}>
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-end justify-between gap-2 sm:gap-4">
+        <div className="min-w-0 flex items-center gap-3 md:shrink-0 md:max-w-full">
           {icon && (
-            <span className="hidden md:flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-foreground shadow-sm">
+            <span className="hidden md:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-card text-foreground">
               {icon}
             </span>
           )}
-          <div>
-            {/* Tytuł strony — na mobile ukryty, bo topbar już go pokazuje (Android pattern) */}
-            <h1 className="hidden md:block text-2xl font-bold tracking-tight text-foreground leading-tight">
+          <div className="min-w-0">
+            {eyebrow && <p className="text-[13px] font-semibold text-muted-foreground first-letter:uppercase">{eyebrow}</p>}
+            {/* Tytuł strony — na mobile ukryty, bo duży tytuł pokazuje już górny pasek */}
+            <h1 className="hidden md:block text-[28px] font-bold tracking-tight text-foreground leading-tight">
               {title}
             </h1>
-            {description && (
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0 md:mt-1 font-normal">
+            {description && showDescription && (
+              <p className="text-sm text-muted-foreground mt-1 font-normal">
                 {description}
               </p>
             )}
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-2.5 empty:hidden w-full sm:w-auto">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 empty:hidden w-full sm:w-auto md:ml-auto">
           {children}
         </div>
       </div>
     </header>
   );
 }
-

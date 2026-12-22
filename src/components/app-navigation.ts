@@ -14,6 +14,10 @@ export interface MenuItem {
   label: TranslationKey;
   shortLabel?: TranslationKey;
   primary?: boolean;
+  /** Bez własnej pozycji w menu (dostępne z innego ekranu i z wyszukiwarki). */
+  hidden?: boolean;
+  /** Dodatkowe adresy, przy których ta pozycja też jest podświetlona. */
+  also?: string[];
 }
 
 export interface NavSection {
@@ -27,8 +31,9 @@ export interface NavSection {
 /**
  * One list powers the sidebar, mobile navigation, search and page titles.
  *
- * Układ: 4 pozycje na pierwszym planie (dolny pasek telefonu), reszta w „Więcej”,
- * ustawienia w „System” (tylko admin).
+ * Układ: 4 pozycje na pierwszym planie (dolny pasek telefonu), reszta w „Więcej”
+ * pogrupowana tematycznie, ustawienia w „System” (tylko admin).
+ * „Zwolnieni” nie mają osobnej pozycji w menu — przełącza się na nich z ekranu „Pracownicy”.
  *
  * Adresy celowo bez pozycji w menu (strony szczegółowe, nie są listami):
  *  - /pracownicy/[id]  - karta pracownika, otwierana z listy Aktywni / Zwolnieni.
@@ -37,25 +42,29 @@ export interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   { title: 'nav.sectionMain', items: [
     { href: '/pulpit', icon: LayoutDashboard, label: 'nav.pulpit', primary: true },
-    { href: '/aktywni', icon: Users, label: 'nav.aktywni', shortLabel: 'nav.aktywniShort', primary: true },
-    { href: '/zwolnieni', icon: UserX, label: 'nav.zwolnieni', primary: true },
+    { href: '/aktywni', icon: Users, label: 'nav.aktywni', shortLabel: 'nav.aktywniShort', primary: true, also: ['/zwolnieni', '/pracownicy'] },
+    { href: '/zwolnieni', icon: UserX, label: 'nav.zwolnieni', shortLabel: 'nav.aktywniShort', hidden: true },
     { href: '/odwiedzalnosc', icon: CalendarDays, label: 'nav.odwiedzalnosc', primary: true },
+    { href: '/harmonogram', icon: CalendarClock, label: 'nav.harmonogram', primary: true },
   ] },
-  { title: 'nav.sectionMore', items: [
-    { href: '/harmonogram', icon: CalendarClock, label: 'nav.harmonogram' },
-    { href: '/statystyki', icon: BarChart3, label: 'nav.statystyki' },
-    { href: '/rekrutacja', icon: UserPlus, label: 'nav.rekrutacja' },
-    { href: '/kalendarz', icon: CalendarRange, label: 'nav.kalendarz' },
+  { title: 'nav.groupCases', items: [
     { href: '/terminy', icon: CalendarCheck, label: 'nav.terminy' },
-    { href: '/szafki', icon: LayoutGrid, label: 'nav.szafki' },
+    { href: '/kalendarz', icon: CalendarRange, label: 'nav.kalendarz' },
     { href: '/notatki', icon: NotebookPen, label: 'nav.notatki' },
-    { href: '/auta', icon: Car, label: 'nav.auta' },
-    { href: '/karty-obiegowe', icon: CreditCard, label: 'nav.kartyObiegowe' },
     { href: '/odciski-palcow', icon: Fingerprint, label: 'nav.odciskiPalcow' },
+    { href: '/karty-obiegowe', icon: CreditCard, label: 'nav.kartyObiegowe' },
     { href: '/brak-logowania', icon: FileWarning, label: 'nav.brakLogowania' },
-    { href: '/porownanie-enova', icon: FileSpreadsheet, label: 'nav.porownanieEnova' },
+  ] },
+  { title: 'nav.groupResources', items: [
+    { href: '/szafki', icon: LayoutGrid, label: 'nav.szafki' },
     { href: '/wydawanie-odziezy', icon: Shirt, label: 'nav.odziez' },
     { href: '/wydawanie-odziezy-nowi', icon: Shirt, label: 'nav.odziezNowi' },
+    { href: '/auta', icon: Car, label: 'nav.auta' },
+  ] },
+  { title: 'nav.groupReports', items: [
+    { href: '/statystyki', icon: BarChart3, label: 'nav.statystyki' },
+    { href: '/rekrutacja', icon: UserPlus, label: 'nav.rekrutacja' },
+    { href: '/porownanie-enova', icon: FileSpreadsheet, label: 'nav.porownanieEnova' },
   ] },
   { title: 'nav.sectionSystem', adminOnly: true, items: [
     { href: '/konfiguracja', icon: Settings, label: 'nav.konfiguracja' },
@@ -84,10 +93,23 @@ export function getPrimaryItems(role: NavRole): MenuItem[] {
   if (role === 'guest') return ALL_NAV_ITEMS.filter((item) => GUEST_VIEWS.includes(item.href));
   return ALL_NAV_ITEMS.filter((item) => item.primary);
 }
+/** Czy pozycję menu podświetlić dla danego adresu (uwzględnia ekrany podrzędne, np. „Zwolnieni”). */
+export function isMenuItemActive(pathname: string, item: MenuItem): boolean {
+  return [item.href, ...(item.also ?? [])].some((href) => isNavItemActive(pathname, href));
+}
+/** Sekcje menu bez pozycji ukrytych. */
+export function getMenuSections(role: NavRole): NavSection[] {
+  return getVisibleSections(role).map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.hidden),
+  }));
+}
 export function isNavItemActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 /** Klucz tłumaczenia tytułu strony; null = brak pozycji w menu (pokaż nazwę aplikacji). */
 export function getPageTitleKey(pathname: string): TranslationKey | null {
-  return ALL_NAV_ITEMS.find((item) => isNavItemActive(pathname, item.href))?.label ?? null;
+  const item = ALL_NAV_ITEMS.find((i) => isNavItemActive(pathname, i.href));
+  if (!item) return null;
+  return item.shortLabel ?? item.label;
 }

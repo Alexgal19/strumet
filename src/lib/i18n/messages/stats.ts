@@ -4,6 +4,7 @@ export default defineMessages({
   pl: {
     statisticsAndPlanning: 'Statystyki i Planowanie',
     keyFiguresAndStaffingNeeds: 'Kluczowe wskaźniki i zapotrzebowanie na personel.',
+    overview: 'Przegląd',
     report: 'Raport',
     analysis: 'Analiza',
     orders: 'Zamówienia',
@@ -147,6 +148,7 @@ export default defineMessages({
   en: {
     statisticsAndPlanning: 'Statistics and planning',
     keyFiguresAndStaffingNeeds: 'Key figures and staffing needs.',
+    overview: 'Overview',
     report: 'Report',
     analysis: 'Analysis',
     orders: 'Orders',

@@ -198,7 +198,7 @@ export const ReportTab = forwardRef<unknown, {}>((_, ref) => {
                                             <span className="flex items-center gap-1.5">
                                                 {employee.fullName}
                                                 {isOnVacation(employee.vacationStartDate, employee.vacationEndDate) && (
-                                                    <span className="animate-pulse rounded-full bg-pink-500 px-1.5 py-0.5 text-xs font-semibold text-white">{t('stats.leave')}</span>
+                                                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{t('stats.leave')}</span>
                                                 )}
                                                 {(() => {
                                                     const planned = parseMaybeDate(employee.plannedTerminationDate);
@@ -224,7 +224,7 @@ export const ReportTab = forwardRef<unknown, {}>((_, ref) => {
             <span className="flex items-center gap-1.5 font-medium">
                 {employee.fullName}
                 {isOnVacation(employee.vacationStartDate, employee.vacationEndDate) && (
-                    <span className="animate-pulse rounded-full bg-pink-500 px-1.5 py-0.5 text-xs font-semibold text-white">{t('stats.leave')}</span>
+                    <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{t('stats.leave')}</span>
                 )}
                 {(() => {
                     const planned = parseMaybeDate(employee.plannedTerminationDate);
@@ -281,7 +281,7 @@ export const ReportTab = forwardRef<unknown, {}>((_, ref) => {
                                 {(onVacationCount > 0 || plannedTerminationCount > 0) && (
                                     <span className="mt-1 block space-x-2">
                                         {onVacationCount > 0 && (
-                                            <span className="inline-flex animate-pulse rounded-full bg-pink-500 px-2 py-0.5 font-semibold text-white">
+                                            <span className="inline-flex rounded-full bg-emerald-500/15 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">
                                                 {t('stats.onLeaveCount', { count: onVacationCount })}
                                             </span>
                                         )}

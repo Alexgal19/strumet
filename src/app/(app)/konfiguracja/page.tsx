@@ -11,6 +11,7 @@ import { useAppContext } from '@/context/app-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AuditLogList } from '@/components/audit-log-list';
 import { BackupCard } from '@/components/backup-card';
+import { DangerZoneCard } from '@/components/konfiguracja/danger-zone-card';
 import { cn } from '@/lib/utils';
 import { configDialogTitles, CONFIG_CATEGORIES } from '@/components/konfiguracja/config-meta';
 import { JobTitleClothingSetsTab } from '@/components/konfiguracja/job-title-clothing-sets-tab';
@@ -178,7 +179,10 @@ export default function ConfigurationPage() {
 
                 {isAdmin && (
                     <TabsContent value="backup" className={cn('flex-grow mt-6', isMobile && hubOpen && 'hidden')}>
-                        <BackupCard />
+                        <div className="space-y-6">
+                            <BackupCard />
+                            <DangerZoneCard />
+                        </div>
                     </TabsContent>
                 )}
 

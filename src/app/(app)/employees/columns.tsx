@@ -2,33 +2,20 @@
 
 import { ColumnDef, HeaderContext, CellContext } from "@tanstack/react-table"
 
-import { Badge } from "@/components/ui/badge"
+import { StatusChip } from "@/components/ui/grouped-list"
+import { LegalizationChip, isPlannedTermination } from "@/components/employee-status-chip"
+import { ABSENCE_TYPE_META } from "@/lib/absence-types"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header"
 import { Employee } from "@/lib/types"
 import { formatDate, parseMaybeDate, isOnVacation } from "@/lib/date"
-import { getStatusColor } from "@/lib/legalization-statuses"
 import { cn } from "@/lib/utils"
 import { Copy, RotateCcw, UserX, Send, CheckCheck } from "lucide-react"
 import { isFormerEmployee } from "@/lib/employee-status"
 import { getEmployeeNameParts } from "@/lib/person-name"
 import { EmployeeRowActions } from "./employee-actions"
 import type { I18nValue } from "@/lib/i18n"
-
-const isPlannedTermination = (employee: Employee): boolean => {
-  const planned = parseMaybeDate(employee.plannedTerminationDate);
-  if (!planned) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return startOfDayCompare(planned, today) >= 0;
-};
-
-const startOfDayCompare = (a: Date, b: Date): number => {
-  const aDay = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
-  const bDay = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
-  return aDay - bDay;
-};
 
 interface GetColumnsProps {
   onEdit: (employee: Employee) => void
@@ -115,21 +102,16 @@ export function getColumns({
           <div className="flex items-center gap-1.5">
             <span className="font-medium">{lastName}</span>
             {onVacation && (
-              <Badge
-                className="animate-pulse bg-pink-500 text-white hover:bg-pink-500"
-                title={employee.vacationEndDate ? t('employee.onVacationUntil', { date: formatDate(employee.vacationEndDate) }) : t('employee.onVacation')}
-              >
-                {t('employee.onVacationBadge')}
-              </Badge>
+              <StatusChip tone="green">
+                <span title={employee.vacationEndDate ? t('employee.onVacationUntil', { date: formatDate(employee.vacationEndDate) }) : t('employee.onVacation')}>
+                  {t(ABSENCE_TYPE_META.vacation.labelKey)}
+                </span>
+              </StatusChip>
             )}
             {plannedTerm && (
-              <Badge
-                variant="outline"
-                className="whitespace-nowrap border-orange-500/60 text-orange-600 dark:text-orange-400"
-                title={t('employee.plannedTermination', { date: formatDate(employee.plannedTerminationDate) })}
-              >
-                {t('employee.leaving')}
-              </Badge>
+              <StatusChip tone="orange">
+                <span title={t('employee.plannedTermination', { date: formatDate(employee.plannedTerminationDate) })}>{t('employee.leaving')}</span>
+              </StatusChip>
             )}
           </div>
         );
@@ -274,12 +256,7 @@ export function getColumns({
         if (!status || status === "Brak") {
           return <span className="text-muted-foreground">—</span>;
         }
-        const colorClass = getStatusColor(status);
-        return (
-          <Badge className={cn("text-xs font-semibold", colorClass)}>
-            {status}
-          </Badge>
-        );
+        return <LegalizationChip status={status} />;
       },
     }] : []),
 

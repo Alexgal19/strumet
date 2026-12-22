@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  ALL_NAV_ITEMS, getPageTitleKey, getPrimaryItems, getVisibleSections,
-  isNavItemActive,
+  ALL_NAV_ITEMS, getMenuSections, getPageTitleKey, getPrimaryItems, getVisibleSections,
+  isMenuItemActive, isNavItemActive,
 } from '@/components/app-navigation';
 
 const hrefsFor = (role: 'admin' | 'editor' | 'guest') =>
@@ -17,7 +17,7 @@ describe('shared application navigation', () => {
   });
 
   it('uses the same four primary destinations for signed-in roles', () => {
-    const expected = ['/pulpit', '/aktywni', '/zwolnieni', '/odwiedzalnosc'];
+    const expected = ['/pulpit', '/aktywni', '/odwiedzalnosc', '/harmonogram'];
     expect(getPrimaryItems('admin').map((item) => item.href)).toEqual(expected);
     expect(getPrimaryItems('editor').map((item) => item.href)).toEqual(expected);
     expect(getPrimaryItems('guest').map((item) => item.href)).toEqual(['/harmonogram']);
@@ -25,6 +25,16 @@ describe('shared application navigation', () => {
 
   it('keeps the bottom bar within five slots (primary items + More)', () => {
     expect(getPrimaryItems('admin').length + 1).toBeLessThanOrEqual(5);
+  });
+
+  it('keeps former employees out of the menu but reachable and highlighted under Employees', () => {
+    const menu = getMenuSections('admin').flatMap((section) => section.items);
+    expect(menu.map((item) => item.href)).not.toContain('/zwolnieni');
+    expect(hrefsFor('admin')).toContain('/zwolnieni');
+    const employees = menu.find((item) => item.href === '/aktywni')!;
+    expect(isMenuItemActive('/zwolnieni', employees)).toBe(true);
+    expect(isMenuItemActive('/pracownicy/abc', employees)).toBe(true);
+    expect(getPageTitleKey('/zwolnieni')).toBe('nav.aktywniShort');
   });
 
   it('shows the System section to admins only', () => {

@@ -8,6 +8,7 @@ import { useEmployees } from '@/hooks/use-employees';
 import { HiresAndFiresTab } from '@/components/statystyki/hires-and-fires-tab';
 import { OrdersTab } from '@/components/statystyki/orders-tab';
 import { ReportTab } from '@/components/statystyki/report-tab';
+import { OverviewTab } from '@/components/statystyki/overview-tab';
 
 import { t } from '@/lib/i18n';
 export default function StatisticsPage() {
@@ -27,10 +28,11 @@ export default function StatisticsPage() {
                 </div>
             ) : (
                 <Tabs defaultValue="report" className="flex-grow flex flex-col">
-                    <TabsList className="grid w-full grid-cols-3">
+                    <TabsList className="grid w-full grid-cols-4 lg:w-auto lg:self-start">
                         <TabsTrigger value="report" className="text-xs sm:text-sm">{t('stats.report')}</TabsTrigger>
                         <TabsTrigger value="hires_fires" className="text-xs sm:text-sm">{t('stats.analysis')}</TabsTrigger>
                         <TabsTrigger value="orders" className="text-xs sm:text-sm">{t('stats.orders')}</TabsTrigger>
+                        <TabsTrigger value="overview" className="text-xs sm:text-sm">{t('stats.overview')}</TabsTrigger>
                     </TabsList>
                     <TabsContent value="report" className="flex-grow mt-6">
                         <ReportTab />
@@ -40,6 +42,9 @@ export default function StatisticsPage() {
                     </TabsContent>
                     <TabsContent value="orders" className="flex-grow mt-6">
                         <OrdersTab />
+                    </TabsContent>
+                    <TabsContent value="overview" className="flex-grow mt-6">
+                        <OverviewTab />
                     </TabsContent>
                 </Tabs>
             )}

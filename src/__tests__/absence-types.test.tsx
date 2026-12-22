@@ -32,14 +32,14 @@ describe('AbsentOverview — kolory typów nieobecności', () => {
         absences={[abs('a', '1'), abs('b', '2', 'sick'), abs('c', '3', 'vacation')]}
       />
     );
-    const cardOf = (name: string) => screen.getByText(name).closest('.absence-blink') as HTMLElement;
-    expect(cardOf('Anna Stara').className).toContain('absence-blink-unreported');
-    expect(cardOf('Jan Chory').className).toContain('absence-blink-sick');
-    expect(cardOf('Ewa Urlop').className).toContain('absence-blink-vacation');
+    const cardOf = (name: string) => screen.getByText(name).closest('.absence-tint') as HTMLElement;
+    expect(cardOf('Anna Stara').className).toContain('absence-tint-unreported');
+    expect(cardOf('Jan Chory').className).toContain('absence-tint-sick');
+    expect(cardOf('Ewa Urlop').className).toContain('absence-tint-vacation');
     expect(screen.getByText('L4')).toBeTruthy();
     expect(screen.getByText('Urlop')).toBeTruthy();
     expect(screen.getByText('Nie zgłosił na czas')).toBeTruthy();
-    expect(container.querySelectorAll('.absence-blink')).toHaveLength(3);
+    expect(container.querySelectorAll('.absence-tint')).toHaveLength(3);
   });
 });
 

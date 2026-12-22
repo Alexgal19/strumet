@@ -3,7 +3,7 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   darkMode: "class",
   // Klasy typów nieobecności są składane w src/lib/absence-types.ts (poza skanowanymi folderami) — bez safelisty trafiłyby do purge.
-  safelist: ['absence-blink', 'absence-blink-unreported', 'absence-blink-sick', 'absence-blink-vacation', 'bg-red-500', 'bg-yellow-400', 'bg-green-500'],
+  safelist: ['absence-tint', 'absence-tint-unreported', 'absence-tint-sick', 'absence-tint-vacation', 'bg-red-500', 'bg-yellow-400', 'bg-green-500'],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -13,8 +13,9 @@ const config: Config = {
     extend: {
       // ===== ULTRA-MODERN TYPOGRAPHY =====
       fontFamily: {
-        sans: ["var(--font-body)", "sans-serif"],
-        heading: ["var(--font-heading)", "sans-serif"],
+        // Czcionka systemowa (San Francisco / Segoe / Roboto), Inter jako zapas
+        sans: ["-apple-system", "BlinkMacSystemFont", "var(--font-body)", "sans-serif"],
+        heading: ["-apple-system", "BlinkMacSystemFont", "var(--font-body)", "sans-serif"],
         mono: ["Geist Mono", "monospace"],
       },
 
@@ -38,6 +39,10 @@ const config: Config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        ink: {
+          DEFAULT: "hsl(var(--ink))",
+          foreground: "hsl(var(--ink-foreground))",
+        },
 
         primary: {
           DEFAULT: "hsl(var(--primary))",
@@ -112,7 +117,7 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
         xl: "calc(var(--radius) + 4px)",
-        "2xl": "1.5rem",
+        "2xl": "1.25rem",
       },
 
       // ===== ULTRA-MODERN SHADOWS =====

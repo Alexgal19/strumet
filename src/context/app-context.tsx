@@ -188,7 +188,7 @@ interface AppContextType {
     handleUpdateContractEndDates: (updates: { fullName: string; contractEndDate: string }[]) => Promise<void>;
     handleDeleteAllEmployees: () => Promise<void>;
     handleRestoreAllTerminatedEmployees: () => Promise<void>;
-    /** Ustawia status „wysłano na Viber” dla zwolnionych (jednego lub wielu) — wiersz przestaje migać. */
+    /** Ustawia status „wysłano na Viber” dla zwolnionych (jednego lub wielu) — plakietka robi się zielona. */
     handleSetViberSent: (employeeIds: string[], sent: boolean) => Promise<boolean>;
     addConfigItems: (configType: ConfigType, items: string[]) => Promise<void>;
     updateConfigItem: (configType: ConfigType, itemId: string, newName: string) => Promise<void>;
@@ -845,7 +845,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const { db } = services;
         const ids = new Set(employeeIds);
         const previous = employees.filter(e => ids.has(e.id));
-        // Optimistic update: wiersz od razu przestaje migać / znów miga
+        // Optimistic update: plakietka od razu zmienia kolor
         setEmployees(prev => prev.map(e => (ids.has(e.id) ? { ...e, viberSent: sent } : e)));
         try {
             const updates: Record<string, boolean> = {};

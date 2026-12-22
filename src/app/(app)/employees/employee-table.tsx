@@ -14,14 +14,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import { useVirtualizer } from "@tanstack/react-virtual"
-import { Loader2, UserX, ArrowUpDown, Users, RotateCcw, Trash2, CalendarX, X } from "lucide-react"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { Loader2, UserX, Users, RotateCcw, Trash2, CalendarX, X } from "lucide-react"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,7 +39,6 @@ import {
 } from "@/components/ui/table"
 import { Employee, AllConfig } from "@/lib/types"
 import { excelLikeMatch } from "@/lib/search"
-import { isOnVacation } from "@/lib/date"
 import { isFormerEmployee } from "@/lib/employee-status"
 import { useAppContext } from "@/context/app-context"
 import { DataTableToolbar } from "./data-table-toolbar"
@@ -55,7 +47,6 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { EmployeeCard } from "@/components/employee-card"
 import { ExcelExportButton } from "@/components/excel-export-button"
 import { cn } from "@/lib/utils"
-import { getStatusColor } from "@/lib/legalization-statuses"
 import { getEmployeeNameParts } from "@/lib/person-name"
 import { useI18n } from "@/lib/i18n"
 
@@ -75,6 +66,8 @@ interface EmployeeTableProps {
   exportColumns?: { key: keyof Employee; name: string }[]
   exportFileName?: string
   initialSorting?: SortingState
+  /** Menu z eksportem i importem — tylko na telefonie, obok wyszukiwarki. */
+  toolbarActions?: React.ReactNode
 }
 
 export function EmployeeTable({
@@ -93,6 +86,7 @@ export function EmployeeTable({
   exportColumns,
   exportFileName,
   initialSorting = [],
+  toolbarActions,
 }: EmployeeTableProps) {
   const [rowSelection, setRowSelection] = React.useState({})
   const { t } = useI18n()
@@ -289,7 +283,7 @@ export function EmployeeTable({
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => (isMobile ? 85 : 45),
+    estimateSize: () => (isMobile ? 61 : 45),
     overscan: 5,
     measureElement: (el) => el.getBoundingClientRect().height,
   })
@@ -304,60 +298,28 @@ export function EmployeeTable({
 
   // Mobile View
   if (isMobile) {
-    if (rows.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground p-10">
-          <UserX className="h-12 w-12 mb-4" />
-          <h3 className="text-lg font-semibold">{t('employee.noEmployees')}</h3>
-          <p className="text-sm">{t('employee.noEmployeesFilter')}</p>
-        </div>
-      )
-    }
-
     return (
       <div className="flex flex-col h-full">
-        <div className="px-3 pt-2 pb-1.5 bg-background border-b border-border/40 space-y-2">
-          <DataTableToolbar
-            table={table}
-            departmentOptions={departmentOptions}
-            jobTitleOptions={jobTitleOptions}
-            managerOptions={managerOptions}
-            nationalityOptions={nationalityOptions}
-            lastNameOptions={lastNameOptions}
-            exportColumns={exportColumns}
-            exportFileName={exportFileName}
-          />
-          <div className="flex items-center gap-2">
-            <ArrowUpDown className="h-4 w-4 text-muted-foreground shrink-0" />
-            <Select
-              value={sorting.length > 0 ? `${sorting[0].id}:${sorting[0].desc ? 'desc' : 'asc'}` : ''}
-              onValueChange={(val) => {
-                if (!val) {
-                  setSorting([]);
-                  return;
-                }
-                const [id, dir] = val.split(':') as [string, 'asc' | 'desc'];
-                setSorting([{ id, desc: dir === 'desc' }]);
-              }}
-            >
-              <SelectTrigger className="h-9 text-xs w-full">
-                <SelectValue placeholder={t('employee.sortBy')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="fullName:asc">{t('employee.sortNameAsc')}</SelectItem>
-                <SelectItem value="fullName:desc">{t('employee.sortNameDesc')}</SelectItem>
-                <SelectItem value="hireDate:desc">{t('employee.sortHireNewest')}</SelectItem>
-                <SelectItem value="hireDate:asc">{t('employee.sortHireOldest')}</SelectItem>
-                <SelectItem value="department:asc">{t('employee.sortDepartment')}</SelectItem>
-                <SelectItem value="jobTitle:asc">{t('employee.sortJobTitle')}</SelectItem>
-              </SelectContent>
-            </Select>
+        <DataTableToolbar
+          table={table}
+          departmentOptions={departmentOptions}
+          jobTitleOptions={jobTitleOptions}
+          managerOptions={managerOptions}
+          nationalityOptions={nationalityOptions}
+          lastNameOptions={lastNameOptions}
+          actions={toolbarActions}
+        />
+        {rows.length === 0 && (
+          <div className="flex flex-col items-center justify-center text-center text-muted-foreground p-10">
+            <UserX className="h-12 w-12 mb-4" />
+            <h3 className="text-lg font-semibold">{t('employee.noEmployees')}</h3>
+            <p className="text-sm">{t('employee.noEmployeesFilter')}</p>
           </div>
-        </div>
+        )}
         <div ref={parentRef} className="flex-1 overflow-y-auto">
           <div
             style={{
-              // +96px — zapas pod FAB, aby ostatnia karta nie była nim zakryta
+              // +96px — zapas pod FAB, aby ostatni wiersz nie był nim zakryty
               height: `${rowVirtualizer.getTotalSize() + 96}px`,
               width: '100%',
               position: 'relative',
@@ -377,10 +339,13 @@ export function EmployeeTable({
                     left: 0,
                     width: '100%',
                     transform: `translateY(${virtualItem.start}px)`,
-                    padding: '4px 12px',
                   }}
                 >
                   <EmployeeCard
+                    className={cn(
+                      virtualItem.index === 0 && 'rounded-t-2xl',
+                      virtualItem.index === rows.length - 1 ? 'rounded-b-2xl' : 'border-b border-border',
+                    )}
                     employee={employee}
                     onEdit={() => onEdit(employee)}
                     onTerminate={onTerminate ? () => onTerminate(employee) : undefined}
@@ -418,7 +383,7 @@ export function EmployeeTable({
       : 0
 
   return (
-    <div className="flex flex-col h-full bg-background border rounded-lg overflow-hidden animate-in-slide-up">
+    <div className="flex flex-col h-full rounded-2xl border border-border bg-card overflow-hidden animate-in-slide-up">
       {selectedEmployees.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-primary/5 px-6 py-2.5">
           <Badge variant="secondary">{t('employee.selectedCount', { count: selectedEmployees.length })}</Badge>
@@ -475,17 +440,14 @@ export function EmployeeTable({
           </Button>
         </div>
       )}
-      <div className="px-6 py-4 border-b bg-background relative z-10">
+      <div className="px-4 py-3 border-b bg-card relative z-10">
         <DataTableToolbar
-
           table={table}
           departmentOptions={departmentOptions}
           jobTitleOptions={jobTitleOptions}
           managerOptions={managerOptions}
           nationalityOptions={nationalityOptions}
           lastNameOptions={lastNameOptions}
-          exportColumns={exportColumns}
-          exportFileName={exportFileName}
         />
       </div>
       <div
@@ -493,12 +455,12 @@ export function EmployeeTable({
         className="flex-grow overflow-auto"
       >
         <Table>
-          <TableHeader className="sticky top-0 bg-background z-10 shadow-sm border-b">
+          <TableHeader className="sticky top-0 bg-card z-10 border-b">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} colSpan={header.colSpan}>
+                    <TableHead key={header.id} colSpan={header.colSpan} className="h-10 text-xs">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -521,21 +483,6 @@ export function EmployeeTable({
                 )}
                 {virtualItems.map((virtualRow) => {
                   const row = rows[virtualRow.index]
-                  const legalizationStatus = row.original.legalizationStatus;
-                  let rowClassName = tableStatus === 'zwolniony' ? "" : "cursor-pointer";
-                  if (legalizationStatus && legalizationStatus !== 'Brak') {
-                    const colorClass = getStatusColor(legalizationStatus, true);
-                    rowClassName = cn(rowClassName, colorClass);
-                  }
-                  // Pracownik na urlopie — wiersz pulsuje na różowo (nie znika z listy)
-                  if (tableStatus === 'aktywny' && isOnVacation(row.original.vacationStartDate, row.original.vacationEndDate)) {
-                    rowClassName = cn(rowClassName, 'animate-vacation-blink');
-                  }
-                  // Zwolniony: miga na czerwono, dopóki nie wysłano informacji na Viber; potem stale zielony
-                  if (onToggleViberSent && isFormerEmployee(row.original)) {
-                    rowClassName = cn(rowClassName, row.original.viberSent ? '!bg-emerald-500/15 hover:!bg-emerald-500/25' : 'animate-viber-blink');
-                  }
-
                   return (
                     <TableRow
                       key={row.id}
@@ -543,7 +490,7 @@ export function EmployeeTable({
                       ref={rowVirtualizer.measureElement}
                       data-state={row.getIsSelected() && "selected"}
                       onClick={() => onEdit(row.original)}
-                      className={rowClassName}
+                      className={tableStatus === 'zwolniony' ? undefined : 'cursor-pointer'}
                     >
                       {row.getVisibleCells().map((cell) => {
                         const isActions = cell.column.id === 'actions';
@@ -551,6 +498,7 @@ export function EmployeeTable({
                           <TableCell
                             key={cell.id}
                             onClick={isActions ? (e) => e.stopPropagation() : undefined}
+                            className="py-1.5"
                           >
                             {flexRender(
                               cell.column.columnDef.cell,
@@ -587,13 +535,11 @@ export function EmployeeTable({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-end space-x-2 py-4 text-sm text-muted-foreground">
-        {table.getFilteredSelectedRowModel().rows.length > 0 && (
-          <span>
-            {t('employee.selectedRows', { count: table.getFilteredSelectedRowModel().rows.length, total: table.getFilteredRowModel().rows.length })}
-          </span>
-        )}
-      </div>
+      {table.getFilteredSelectedRowModel().rows.length > 0 && (
+        <p className="border-t px-6 py-2 text-right text-sm text-muted-foreground">
+          {t('employee.selectedRows', { count: table.getFilteredSelectedRowModel().rows.length, total: table.getFilteredRowModel().rows.length })}
+        </p>
+      )}
 
       <AlertDialog open={bulkConfirm !== null} onOpenChange={(open) => !open && setBulkConfirm(null)}>
         <AlertDialogContent>

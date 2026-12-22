@@ -12,7 +12,8 @@ import { collectAssistantSnapshot } from '@/lib/local-voice/client-snapshot';
 import { t } from '@/lib/i18n';
 const mimeTypes = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'];
 const maxAudioBytes = 5_000_000;
-export function LocalVoiceDialog() {
+/** Bez propsów: przycisk + okno. Z `open`: samo okno sterowane z zewnątrz (menu „Więcej” na telefonie). */
+export function LocalVoiceDialog({ open: controlledOpen, onOpenChange }: { open?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
   const {
     employees, absences, absenceRecords, cars, circulationCards, clothingIssuances,
     fingerprintAppointments, statsHistory, notes, notifications, emailTemplates,
@@ -97,6 +98,7 @@ export function LocalVoiceDialog() {
   function openChange(next: boolean) {
     generation.current += 1;
     setOpen(next);
+    if (controlledOpen !== undefined && controlledOpen !== next) onOpenChange?.(next);
     if (next) { cancelled.current = false; setWorking(false); void checkStatus(); }
     else { cancelled.current = true; controller.current?.abort(); }
   }
@@ -241,8 +243,12 @@ export function LocalVoiceDialog() {
     }
   }
   function playAnswer() { if (answer) void playText(answer, false, generation.current); }
+  useEffect(() => {
+    if (controlledOpen !== undefined && controlledOpen !== open) openChange(controlledOpen);
+    // reagujemy tylko na zmianę z zewnątrz
+  }, [controlledOpen]);
   return <Dialog open={open} onOpenChange={openChange}>
-    <DialogTrigger asChild><Button variant="outline" size="sm" className="gap-2" aria-label={t('dialogs.askAboutData')}><Mic className="h-4 w-4"/><span className="hidden lg:inline">{t('dialogs.askAboutData')}</span></Button></DialogTrigger>
+    {controlledOpen === undefined && <DialogTrigger asChild><Button variant="outline" size="sm" className="gap-2" aria-label={t('dialogs.askAboutData')}><Mic className="h-4 w-4"/><span className="hidden lg:inline">{t('dialogs.askAboutData')}</span></Button></DialogTrigger>}
     <DialogContent className="w-[calc(100vw-2rem)] max-w-lg max-h-[90dvh] overflow-y-auto">
       <DialogHeader><DialogTitle>{t('dialogs.askAboutData')}</DialogTitle><DialogDescription>{t('dialogs.theAnswerIsBuiltFrom')}</DialogDescription></DialogHeader>
       {!voiceDataReady && <p role="status" className="text-sm text-muted-foreground">{t('dialogs.loadingCurrentEmployeeAbsenceAnd')}</p>}

@@ -51,7 +51,7 @@ export function EmployeeRowActions<TData>({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0">
+        <Button variant="ghost" className="h-8 min-h-8 w-8 p-0">
           <span className="sr-only">{t('employee.openMenu')}</span>
           <MoreHorizontal className="h-4 w-4" />
         </Button>

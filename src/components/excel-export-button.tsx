@@ -17,8 +17,7 @@ interface ExcelExportButtonProps {
   variant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
 }
 
-export function ExcelExportButton({ employees, fileName = 'pracownicy', columns, className, variant = "outline" }: ExcelExportButtonProps) {
-  const handleExport = async () => {
+export async function exportEmployeesToExcel(employees: Employee[], columns: ExcelExportButtonProps['columns'], fileName = 'pracownicy') {
     const dataToExport = employees.map(emp => {
       const row: any = {};
       columns.forEach(col => {
@@ -47,10 +46,11 @@ export function ExcelExportButton({ employees, fileName = 'pracownicy', columns,
       fileName: `${fileName}_${timestamp}.xlsx`,
       schema
     });
-  };
+}
 
+export function ExcelExportButton({ employees, fileName, columns, className, variant = "outline" }: ExcelExportButtonProps) {
   return (
-    <Button variant={variant} className={className} onClick={handleExport} disabled={employees.length === 0}>
+    <Button variant={variant} className={className} onClick={() => exportEmployeesToExcel(employees, columns, fileName)} disabled={employees.length === 0}>
       <FileDown className="mr-2 h-4 w-4" />
       {t('importx.exportToExcel')}
     </Button>

@@ -125,7 +125,7 @@ export default function KolejnoscNazwiskPage() {
   if (!isAdmin) {
     return (
       <div className="flex flex-col gap-4">
-        <PageHeader title={t('email.nameOrder')} description={t('email.thisToolIsAvailableTo')} />
+        <PageHeader title={t('email.nameOrder')} description={t('email.thisToolIsAvailableTo')} showDescription />
       </div>
     );
   }

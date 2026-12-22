@@ -15,44 +15,12 @@ import {
 import type { Employee } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { haptic } from "@/lib/haptics";
-import { isOnVacation, parseMaybeDate, formatDate } from "@/lib/date";
 import { EmployeeSummary } from "./employee-summary";
-import { getStatusColor } from "@/lib/legalization-statuses";
+import { EmployeeStatusChip } from "./employee-status-chip";
+import { Initials } from "./ui/grouped-list";
 import { useI18n } from "@/lib/i18n";
 
-const isPlannedTermination = (employee: Employee): boolean => {
-  const planned = parseMaybeDate(employee.plannedTerminationDate);
-  if (!planned) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return planned.setHours(0, 0, 0, 0) >= today.getTime();
-};
-
-// Deterministic tonal avatar styling (refined, high-craft palette)
-const AVATAR_COLORS = [
-  'bg-primary/10 text-primary border border-primary/20',
-  'bg-slate-500/10 text-slate-700 dark:text-slate-300 border border-slate-500/20',
-  'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20',
-  'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20',
-  'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20',
-];
-
 const ACTION_W = 76;
-
-function getAvatarColor(name: string): string {
-  const code = (name.charCodeAt(0) || 0) % AVATAR_COLORS.length;
-  return AVATAR_COLORS[code];
-}
-
-function LegalizationBadge({ status }: { status: string | undefined }) {
-  if (!status || status === 'Brak') return null;
-  const color = getStatusColor(status);
-  return (
-    <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', color)}>
-      {status}
-    </span>
-  );
-}
 
 interface EmployeeCardProps {
   employee: Employee;
@@ -65,6 +33,7 @@ interface EmployeeCardProps {
   onAbsenceEmail?: () => void;
   isAbsentToday?: boolean;
   onToggleAbsenceToday?: () => void;
+  className?: string;
 }
 
 export const EmployeeCard = React.memo(function EmployeeCard({
@@ -78,12 +47,9 @@ export const EmployeeCard = React.memo(function EmployeeCard({
   onAbsenceEmail,
   isAbsentToday,
   onToggleAbsenceToday,
+  className,
 }: EmployeeCardProps) {
   const { t } = useI18n();
-  const initial = employee.fullName?.charAt(0)?.toUpperCase() ?? '?';
-  const avatarColor = getAvatarColor(employee.fullName ?? '');
-  const onVacation = isOnVacation(employee.vacationStartDate, employee.vacationEndDate);
-  const plannedTerm = isPlannedTermination(employee);
 
   // --- Swipe (strefa kciuka): w lewo -> akcje, w prawo -> nieobecność ---
   const [revealed, setRevealed] = useState<'start' | 'end' | null>(null);
@@ -92,12 +58,15 @@ export const EmployeeCard = React.memo(function EmployeeCard({
   const startPos = React.useRef({ x: 0, y: 0 });
   const axis = React.useRef<'x' | 'y' | null>(null);
 
-  const endActionsCount = (onTerminate ? 1 : 0) + (onRestore ? 1 : 0);
+  const endActionsCount = (onTerminate ? 1 : 0) + (onRestore ? 1 : 0) + (onToggleViberSent ? 1 : 0);
   const maxRight = endActionsCount * ACTION_W;
   const maxLeft = onToggleAbsenceToday ? ACTION_W : 0;
 
   const baseX = revealed === 'end' ? -maxRight : revealed === 'start' ? maxLeft : 0;
   const x = dragging ? dragX : baseX;
+
+  // Przyciski pod wierszem są ukryte w spoczynku — inaczej prześwitują na krawędziach.
+  const hideActions = cn('transition-[visibility] duration-200', x === 0 && 'invisible');
 
   const handleTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -150,12 +119,10 @@ export const EmployeeCard = React.memo(function EmployeeCard({
   };
 
   return (
-    <div
-      className="group relative overflow-hidden rounded-xl border border-border shadow-sm select-none touch-pan-y"
-    >
+    <div className={cn('group relative select-none touch-pan-y overflow-hidden bg-card', className)}>
       {/* Akcja: nieobecność (odsłaniana przesunięciem w prawo) */}
       {onToggleAbsenceToday && (
-        <div className="absolute inset-y-0 left-0 z-0 flex">
+        <div className={cn('absolute inset-y-0 left-0 z-0 flex', hideActions)}>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -175,7 +142,19 @@ export const EmployeeCard = React.memo(function EmployeeCard({
 
       {/* Akcje: zwolnij / przywróć (odsłaniane przesunięciem w lewo) */}
       {maxRight > 0 && (
-        <div className="absolute inset-y-0 right-0 z-0 flex">
+        <div className={cn('absolute inset-y-0 right-0 z-0 flex', hideActions)}>
+          {onToggleViberSent && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                runAction(onToggleViberSent);
+              }}
+              className={cn('flex w-[76px] flex-col items-center justify-center gap-1 text-xs font-semibold text-white', employee.viberSent ? 'bg-zinc-500' : 'bg-violet-600')}
+            >
+              {employee.viberSent ? <CheckCheck className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+              Viber
+            </button>
+          )}
           {onRestore && (
             <button
               onClick={(e) => {
@@ -210,84 +189,29 @@ export const EmployeeCard = React.memo(function EmployeeCard({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={handleTouchEnd}
-        className={cn(
-          'relative z-10 grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 bg-card p-3.5 transition-colors cursor-pointer hover:bg-muted/30',
-          onVacation && 'animate-vacation-blink',
-          onToggleViberSent && (employee.viberSent ? '!bg-emerald-500/15' : 'animate-viber-blink')
-        )}
+        className="relative z-10 flex min-h-[60px] min-w-0 cursor-pointer items-center gap-3 bg-card py-1.5 pl-3 pr-1 active:bg-muted"
         style={{
           transform: `translateX(${x}px)`,
           transition: dragging ? 'none' : 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        {/* Avatar */}
-        <div className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold',
-          avatarColor
-        )}>
-          {initial}
-        </div>
+        <Initials name={employee.fullName ?? ''} />
 
-        {/* Info */}
-        <div className="min-w-0 self-center">
-          <p className="break-words text-sm font-semibold leading-snug text-foreground [overflow-wrap:anywhere]">{employee.fullName}</p>
-        </div>
-
-        {/* Metadane i akcje pozostają pod nazwiskiem także na wąskich ekranach. */}
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-t border-border/60 pt-2 pr-10">
-          <div className="min-w-0 flex-1 basis-[140px]">
-            <p className="break-words text-xs text-muted-foreground [overflow-wrap:anywhere]">
-              {employee.department}{employee.jobTitle ? ` · ${employee.jobTitle}` : ''}
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 text-[15px] font-medium leading-snug [overflow-wrap:anywhere]">{employee.fullName}</p>
+          <div className="flex min-w-0 items-center gap-2">
+            <p className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">
+              {[employee.department, employee.jobTitle].filter(Boolean).join(' · ')}
             </p>
+            <EmployeeStatusChip employee={employee} isAbsentToday={isAbsentToday} showViber={!!onToggleViberSent} />
           </div>
-          {(onVacation || plannedTerm) && (
-            <div className="flex flex-wrap items-center gap-1">
-              {onVacation && (
-                <span
-                  className="animate-pulse inline-flex rounded-full bg-pink-500 px-2 py-0.5 text-xs font-semibold text-white"
-                  title={employee.vacationEndDate ? t('employee.onVacationUntil', { date: formatDate(employee.vacationEndDate) }) : t('employee.onVacation')}
-                >
-                  {t('employee.onVacationBadge')}
-                </span>
-              )}
-              {plannedTerm && (
-                <span
-                  className="inline-flex rounded-full border border-orange-500/60 px-2 py-0.5 text-xs font-semibold text-orange-600 dark:text-orange-400"
-                  title={t('employee.plannedTermination', { date: formatDate(employee.plannedTerminationDate) })}
-                >
-                  {t('employee.leaving')}
-                </span>
-              )}
-            </div>
-          )}
-          <LegalizationBadge status={employee.legalizationStatus} />
-
-        {/* Quick "Nieobecny dziś" toggle */}
-        {onToggleAbsenceToday && (
-          <button
-            className={cn(
-              'flex shrink-0 min-h-[44px] items-center gap-1 rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors',
-              isAbsentToday
-                ? 'border-destructive/40 bg-destructive text-destructive-foreground'
-                : 'border-border text-muted-foreground hover:bg-destructive/10 hover:text-destructive'
-            )}
-            title={isAbsentToday ? t('employee.absentTodayUndo') : t('employee.markAbsentToday')}
-            onClick={(e) => {
-              e.stopPropagation();
-              haptic(10);
-              onToggleAbsenceToday();
-            }}
-          >
-            <UserX className="h-4 w-4" />
-            {isAbsentToday ? t('employee.absent') : t('employee.absentShort')}
-          </button>
-        )}
+        </div>
 
         {/* Actions menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="absolute bottom-1.5 right-1.5 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="flex h-11 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
               onClick={e => e.stopPropagation()}
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -299,6 +223,11 @@ export const EmployeeCard = React.memo(function EmployeeCard({
             {onEdit && (
               <DropdownMenuItem onSelect={onEdit}>
                 <Edit className="mr-2 h-4 w-4" />{t('common.edit')}
+              </DropdownMenuItem>
+            )}
+            {onToggleAbsenceToday && (
+              <DropdownMenuItem onSelect={() => { haptic(10); onToggleAbsenceToday(); }}>
+                <CalendarX className="mr-2 h-4 w-4" />{isAbsentToday ? t('employee.absentTodayUndo') : t('employee.markAbsentToday')}
               </DropdownMenuItem>
             )}
             {onLegalizationEmail && (
@@ -345,7 +274,6 @@ export const EmployeeCard = React.memo(function EmployeeCard({
             )}
           </DropdownMenuContent>
         </DropdownMenu>
-        </div>
       </div>
     </div>
   );

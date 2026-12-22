@@ -41,6 +41,7 @@ describe('EmployeeNotesCard', () => {
     render(<EmployeeNotesCard employees={[{ id: '1', fullName: 'Anna Nowa' } as Employee]} />);
     expect(screen.getByText('Anna Nowa')).toBeTruthy();
     expect(screen.getByText('Jan')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
     fireEvent.change(screen.getByLabelText('Od'), { target: { value: '2026-12-10' } });
     fireEvent.change(screen.getByLabelText('Do'), { target: { value: '2026-12-10' } });
     expect(screen.queryByText('Pierwsza uwaga')).toBeNull();
@@ -56,6 +57,7 @@ describe('EmployeeNotesCard', () => {
     expect(screen.queryByText('Druga uwaga')).toBeNull();
     expect(screen.getByText('Pierwsza uwaga')).toBeTruthy();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Filtruj po dacie' }));
     fireEvent.change(screen.getByLabelText('Od'), { target: { value: '2026-12-10' } });
     expect(screen.getByText('Druga uwaga')).toBeTruthy();
 
@@ -63,6 +65,14 @@ describe('EmployeeNotesCard', () => {
     fireEvent.change(screen.getByLabelText('Od'), { target: { value: '' } });
     expect(screen.getByText('Druga uwaga')).toBeTruthy();
     expect(db.notes.b.completedAt).toBeNull();
+  });
+
+  it('shows three open notes first and the rest on demand', () => {
+    for (const id of ['c', 'd']) db.notes[id] = { employeeId: id, employeeFullName: id, date: '2026-11-01', text: `Uwaga ${id}`, createdAt: `2026-11-01T1${id === 'c' ? 2 : 1}:00:00Z` };
+    render(<EmployeeNotesCard employees={[]} />);
+    expect(screen.queryByText('Uwaga d')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Pokaż wszystkie (4)' }));
+    expect(screen.getByText('Uwaga d')).toBeTruthy();
   });
 
   it('offers no action without edit rights', () => {

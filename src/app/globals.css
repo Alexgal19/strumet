@@ -3,98 +3,111 @@
 @tailwind utilities;
 
 @layer base {
-  /* ===== JASNY MOTYW — Grejpfrut, Szary i Biel ===== */
+  /* ===== JASNY MOTYW — „Ciepły”: pomarańczowa rama, kremowy panel, beżowe wypełnienia ===== */
   :root {
-    --background: 220 9% 94%;          /* #efeff1 — czysty jasnoszary */
-    --foreground: 220 10% 11%;         /* #1a1b1e — ciemny grafit */
-    
-    --card: 0 0% 100%;                 /* #ffffff — czysta biel */
-    --card-foreground: 220 10% 11%;
-    
+    --background: 30 60% 99%;          /* #fefcfa — panel z treścią */
+    --foreground: 240 6% 14%;          /* #222227 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 14%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 220 10% 11%;
-    
-    --primary: 7 82% 58%;              /* #ec5a47 — soczysty grejpfrut */
+    --popover-foreground: 240 6% 14%;
+
+    --primary: 22 68% 42%;             /* #b45822 — palony pomarańcz, czytelny z białym */
     --primary-foreground: 0 0% 100%;
-    
-    --secondary: 220 8% 89%;           /* #e1e2e6 — neutralny szary */
-    --secondary-foreground: 220 10% 11%;
-    
-    --muted: 220 8% 90%;
-    --muted-foreground: 220 7% 40%;    /* #5f636b — średni szary */
-    
-    --accent: 14 85% 63%;              /* #f17a50 — ciepły grejpfrut */
-    --accent-foreground: 0 0% 100%;
-    
-    --destructive: 0 72% 50%;          /* #dc2626 */
+
+    --secondary: 24 40% 94%;           /* #f6efea — beżowe kafle i pola */
+    --secondary-foreground: 240 6% 14%;
+
+    --muted: 24 38% 95%;
+    --muted-foreground: 240 4% 41%;
+
+    --accent: 28 80% 93%;              /* jasny pomarańczowy — wybrana pozycja */
+    --accent-foreground: 22 75% 28%;
+
+    --destructive: 6 70% 42%;          /* #b63220 */
     --destructive-foreground: 0 0% 100%;
-    
-    --border: 220 9% 85%;              /* #d6d8dd */
-    --input: 220 9% 83%;
-    --ring: 7 82% 58%;
-    
-    --radius: 0.625rem;
 
-    --sidebar-background: 0 0% 100%;   /* #ffffff — biały pasek boczny */
-    --sidebar-foreground: 220 10% 11%;
-    --sidebar-primary: 7 82% 58%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 9% 94%;
-    --sidebar-accent-foreground: 220 10% 11%;
-    --sidebar-border: 220 9% 88%;
-    --sidebar-ring: 7 82% 58%;
+    --border: 24 30% 91%;              /* #efe8e3 — cienkie ciepłe linie */
+    --input: 24 22% 85%;
+    --ring: 22 68% 42%;
 
-    --chart-1: 7 82% 58%;     /* grejpfrut */
-    --chart-2: 16 86% 66%;    /* jasny koral */
-    --chart-3: 220 8% 48%;    /* grafit */
-    --chart-4: 220 8% 70%;    /* jasny szary */
-    --chart-5: 0 72% 50%;     /* czerwień */
+    --radius: 0.875rem;
+
+    /* Rama aplikacji i przycisk główny */
+    --frame-from: 25 74% 54%;          /* #e07c35 */
+    --frame-to: 20 66% 40%;            /* #a94f23 */
+    --primary-gradient: linear-gradient(135deg, #bd6226, #9a4a1b);
+    --ink: 232 8% 18%;                 /* #2a2b31 — ciemny kafel */
+    --ink-foreground: 0 0% 100%;
+
+    --sidebar-background: 22 70% 46%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 22 75% 30%;
+    --sidebar-accent: 0 0% 100%;
+    --sidebar-accent-foreground: 22 75% 30%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-ring: 0 0% 100%;
+
+    --chart-1: 22 68% 48%;
+    --chart-2: 186 29% 35%;
+    --chart-3: 261 30% 45%;
+    --chart-4: 346 29% 44%;
+    --chart-5: 218 34% 41%;
   }
 
-  /* ===== CIEMNY MOTYW — Grejpfrut, Szary i Biel ===== */
+  /* ===== CIEMNY MOTYW ===== */
   .dark {
-    --background: 220 6% 10%;          /* #18191b — matowy ciemnoszary */
-    --foreground: 0 0% 98%;            /* #fafafa — czysta biel */
-    
-    --card: 220 6% 14%;                /* #222326 — neutralna szara karta */
-    --card-foreground: 0 0% 98%;
-    
-    --popover: 220 6% 15%;
-    --popover-foreground: 0 0% 98%;
-    
-    --primary: 8 86% 64%;              /* #f26b58 — grejpfrut */
-    --primary-foreground: 0 0% 100%;
-    
-    --secondary: 220 5% 20%;           /* #303236 — średni szary */
-    --secondary-foreground: 0 0% 98%;
-    
-    --muted: 220 5% 19%;
-    --muted-foreground: 220 5% 68%;    /* #a9acb2 — jasny szary */
-    
-    --accent: 15 84% 66%;              /* #f2875c — ciepły grejpfrut */
-    --accent-foreground: 0 0% 100%;
-    
-    --destructive: 0 72% 58%;
-    --destructive-foreground: 0 0% 100%;
-    
-    --border: 220 5% 23%;              /* #383a3f */
-    --input: 220 5% 24%;
-    --ring: 8 86% 64%;
-    
-    --sidebar-background: 220 6% 8%;   /* #131416 — głęboki szary */
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 8 86% 64%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 5% 17%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 220 5% 19%;
-    --sidebar-ring: 8 86% 64%;
+    --background: 20 8% 9%;
+    --foreground: 30 20% 95%;
 
-    --chart-1: 8 86% 64%;     /* grejpfrut */
-    --chart-2: 18 88% 72%;    /* jasny grejpfrut */
-    --chart-3: 0 0% 90%;      /* biel */
-    --chart-4: 220 5% 56%;    /* szary */
-    --chart-5: 0 72% 58%;     /* czerwień */
+    --card: 20 7% 13%;
+    --card-foreground: 30 20% 95%;
+
+    --popover: 20 7% 15%;
+    --popover-foreground: 30 20% 95%;
+
+    --primary: 24 76% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 20 8% 18%;
+    --secondary-foreground: 30 20% 95%;
+
+    --muted: 20 8% 17%;
+    --muted-foreground: 25 8% 65%;
+
+    --accent: 22 40% 20%;
+    --accent-foreground: 26 90% 82%;
+
+    --destructive: 6 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 20 7% 21%;
+    --input: 20 7% 27%;
+    --ring: 24 76% 58%;
+
+    --frame-from: 22 66% 29%;
+    --frame-to: 18 68% 17%;
+    --primary-gradient: linear-gradient(135deg, #bd6226, #9a4a1b);
+    --ink: 30 20% 92%;
+    --ink-foreground: 232 8% 14%;
+
+    --sidebar-background: 22 66% 22%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 22 75% 26%;
+    --sidebar-accent: 30 40% 95%;
+    --sidebar-accent-foreground: 22 75% 26%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-ring: 0 0% 100%;
+
+    --chart-1: 24 76% 58%;
+    --chart-2: 186 32% 52%;
+    --chart-3: 261 40% 66%;
+    --chart-4: 346 38% 62%;
+    --chart-5: 218 46% 64%;
   }
 
   /* ===== BASE STYLES ===== */
@@ -164,20 +177,31 @@
 }
 
 @layer utilities {
+  /* Karty bez cieni — na kremowym panelu odcina je cienka ciepła linia. */
   .glass-morphism {
-    @apply bg-card border border-border/80 shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.28)];
+    @apply bg-card border border-border;
   }
   
   .glass-card {
-    @apply glass-morphism rounded-xl;
+    @apply glass-morphism rounded-2xl;
   }
 
   .surface-elevated {
-    @apply bg-card border border-border/80 rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.05),0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.32)];
+    @apply bg-card border border-border rounded-2xl;
   }
 
-  .mesh-gradient, .dark .mesh-gradient {
-    background-color: hsl(var(--background));
+  /* Pomarańczowa rama: menu boczne na komputerze, nagłówek na telefonie */
+  .app-frame {
+    background-color: hsl(var(--frame-to));
+    background-image: linear-gradient(165deg, hsl(var(--frame-from)), hsl(var(--frame-to)));
+  }
+
+  /* Gradient tylko dopóki przycisk ma kolor główny — nadpisany bg-* (np. usuwanie) go zdejmuje */
+  .btn-gradient.bg-primary {
+    background-image: var(--primary-gradient);
+  }
+  .btn-gradient.bg-primary:hover {
+    filter: brightness(1.08);
   }
 
   .animate-in-fade {
@@ -253,45 +277,20 @@
     .print-only * { visibility: visible !important; }
   }
 
-  @keyframes vacation-blink {
-    0%, 100% { background-color: hsl(var(--accent) / 0.08); }
-    50% { background-color: hsl(var(--accent) / 0.35); }
-  }
-  .animate-vacation-blink {
-    animation: vacation-blink 1.6s ease-in-out infinite;
-  }
-
-  @keyframes absence-blink {
-    0%, 100% { background-color: hsl(var(--destructive) / 0.08); }
-    50% { background-color: hsl(var(--destructive) / 0.40); }
-  }
-  .animate-absence-blink {
-    animation: absence-blink 1.4s ease-in-out infinite;
-  }
-
-  /* Zwolniony, a informacja nie wysłana na Viber — wiersz miga na czerwono */
-  @keyframes viber-blink {
-    0%, 100% { background-color: hsl(var(--destructive) / 0.06); }
-    50% { background-color: hsl(var(--destructive) / 0.32); }
-  }
-  .animate-viber-blink {
-    animation: viber-blink 1.4s ease-in-out infinite;
-  }
+  /* Braki w obsadzie — stałe czerwone tło komórki */
+  .shortage-tint { background-color: hsl(var(--destructive) / 0.2); }
+  /* Zwolniony, a informacja nie wysłana na Viber */
+  .viber-pending { background-color: hsl(var(--destructive) / 0.1); }
 
   /* Nieobecność wg typu: czerwony = nie zgłosił na czas, żółty = L4, zielony = urlop */
-  .absence-blink-unreported { --absence-rgb: 239 68 68; }
-  .absence-blink-sick { --absence-rgb: 234 179 8; }
-  .absence-blink-vacation { --absence-rgb: 34 197 94; }
-  @keyframes absence-type-blink {
-    0%, 100% { background-color: rgb(var(--absence-rgb) / 0.12); }
-    50% { background-color: rgb(var(--absence-rgb) / 0.55); }
-  }
-  .absence-blink {
+  .absence-tint-unreported { --absence-rgb: 239 68 68; }
+  .absence-tint-sick { --absence-rgb: 234 179 8; }
+  .absence-tint-vacation { --absence-rgb: 34 197 94; }
+  .absence-tint {
     border-color: rgb(var(--absence-rgb) / 0.7);
-    animation: absence-type-blink 1.4s ease-in-out infinite;
+    background-color: rgb(var(--absence-rgb) / 0.22);
   }
 
-  /* Żółta pulsacja karty po zmianie zapotrzebowania (3 × 0.9s) */
   @keyframes demand-flash {
     0%, 100% { border-color: hsl(var(--border)); box-shadow: 0 0 0 0 hsl(var(--chart-4) / 0); }
     50% { border-color: hsl(var(--chart-4) / 0.8); box-shadow: 0 0 0 3px hsl(var(--chart-4) / 0.35); }
@@ -309,41 +308,21 @@
     animation: demand-flash-row 0.9s ease-in-out 3;
   }
 
-  /* Podpowiedź kolejnego kroku: pulsowanie pola Ilość, gdy data już wpisana */
+  /* Podpowiedź kolejnego kroku: trzy błyski pola Ilość, gdy data już wpisana */
   @keyframes guide-pulse {
     0%, 100% { border-color: hsl(var(--input)); box-shadow: 0 0 0 0 hsl(var(--ring) / 0); }
     50% { border-color: hsl(var(--ring)); box-shadow: 0 0 0 3px hsl(var(--ring) / 0.35); }
   }
   .guide-pulse {
-    animation: guide-pulse 1.2s ease-in-out infinite;
+    animation: guide-pulse 1.2s ease-in-out 3;
   }
 
-  /* Czerwone pulsowanie ramki bloku z brakami (nieskończone, łagodne) */
-  @keyframes missing-flash {
-    0%, 100% { border-color: hsl(var(--destructive) / 0.40); box-shadow: 0 0 0 0 hsl(var(--destructive) / 0); }
-    50% { border-color: hsl(var(--destructive) / 0.65); box-shadow: 0 0 0 3px hsl(var(--destructive) / 0.22); }
-  }
-  .missing-flash {
-    animation: missing-flash 1.6s ease-in-out infinite;
-  }
-
-  /* Dostępność: wyłącz nieskończone pulsacje dla prefers-reduced-motion */
+  /* Dostępność: bez błysków przy prefers-reduced-motion */
   @media (prefers-reduced-motion: reduce) {
     .guide-pulse,
-    .missing-flash,
     .demand-flash,
-    .demand-flash-row > td,
-    .animate-vacation-blink,
-    .animate-absence-blink {
+    .demand-flash-row > td {
       animation: none !important;
-    }
-    .animate-viber-blink {
-      animation: none !important;
-      background-color: hsl(var(--destructive) / 0.22) !important;
-    }
-    .absence-blink {
-      animation: none !important;
-      background-color: rgb(var(--absence-rgb) / 0.3) !important;
     }
   }
 
@@ -386,10 +365,7 @@
   }
 
   @media print {
-    .animate-vacation-blink { animation: none !important; background-color: hsl(var(--accent) / 0.15) !important; }
-    .animate-absence-blink { animation: none !important; background-color: hsl(var(--destructive) / 0.15) !important; }
-    .guide-pulse, .missing-flash, .demand-flash, .demand-flash-row > td { animation: none !important; }
-    .absence-blink { animation: none !important; background-color: rgb(var(--absence-rgb) / 0.3) !important; }
+    .guide-pulse, .demand-flash, .demand-flash-row > td { animation: none !important; }
   }
 }
 

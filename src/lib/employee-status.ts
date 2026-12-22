@@ -37,7 +37,7 @@ export function getRestoreUpdates(
   employee: Pick<Employee, 'fullName' | 'plannedTerminationDate'>,
   today = startOfDay(new Date())
 ): Record<string, string | null> {
-  // viberSent jest czyszczone, żeby przy ponownym zwolnieniu wiersz znów migał (trzeba wysłać na Viber jeszcze raz).
+  // viberSent jest czyszczone, żeby przy ponownym zwolnieniu wiersz znów był czerwony (trzeba wysłać na Viber jeszcze raz).
   const updates: Record<string, string | null> = {
     status: 'aktywny',
     terminationDate: null,
@@ -57,7 +57,7 @@ export function isFormerEmployee(employee: Employee, today = startOfDay(new Date
   return employee.status === 'zwolniony' || isEffectivelyTerminated(employee, today);
 }
 
-/** Zwolniony pracownik, o którym jeszcze nie wysłano informacji na Viber — wiersz miga na czerwono. */
+/** Zwolniony pracownik, o którym jeszcze nie wysłano informacji na Viber — wiersz ma czerwoną plakietkę. */
 export function needsViberNotice(employee: Employee, today = startOfDay(new Date())): boolean {
   return isFormerEmployee(employee, today) && employee.viberSent !== true;
 }

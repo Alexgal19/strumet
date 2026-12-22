@@ -71,7 +71,7 @@ export default function DashboardPieChart({
         </CardTitle>
         <CardDescription className="text-sm">{description}</CardDescription>
       </CardHeader>
-      <CardContent className="flex-1 flex items-center justify-center p-2 sm:p-6">
+      <CardContent className="flex flex-1 flex-col items-center justify-center p-2 sm:p-6">
         <ChartContainer config={{}} className="h-[240px] sm:h-[320px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>

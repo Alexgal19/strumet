@@ -27,10 +27,12 @@ function ClientMobileDrawer({
   pathname,
   open,
   onOpenChange,
+  onAskData,
 }: {
   pathname: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onAskData: () => void;
 }) {
   const isMobile = useIsMobile();
   if (!isMobile) return null;
@@ -39,6 +41,7 @@ function ClientMobileDrawer({
       open={open}
       onOpenChange={onOpenChange}
       pathname={pathname}
+      onAskData={onAskData}
     />
   );
 }
@@ -48,6 +51,7 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
   // Publiczna strona dostępna bez logowania (wyświetlana gościom zamiast przekierowania)
@@ -68,14 +72,18 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
   }
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-background mesh-gradient text-foreground">
+    <div className="app-frame flex h-dvh w-full overflow-hidden text-foreground">
       <ClientSidebar />
 
-      <div className="flex flex-col flex-1 w-full h-dvh min-w-0">
-        <AppTopBar pathname={pathname} />
-        <main className={`flex-1 overflow-y-auto overflow-x-hidden p-3 md:p-4 md:pb-4 z-0 relative w-full page-enter ${pathname.startsWith('/pracownicy/') || pathname.startsWith('/szablony-email/') ? 'pb-4' : 'pb-[calc(4rem+env(safe-area-inset-bottom))]'}`}>
-          {children}
-        </main>
+      {/* Komputer: kremowy panel wsunięty w pomarańczową ramę. Telefon: rama to nagłówek, treść to arkusz pod nim. */}
+      <div className="flex h-dvh w-full min-w-0 flex-1 flex-col md:my-3 md:mr-3 md:h-auto md:overflow-hidden md:rounded-[28px] md:bg-background md:shadow-xl">
+        <AppTopBar pathname={pathname} voiceOpen={voiceOpen} onVoiceOpenChange={setVoiceOpen} />
+        {/* Tło arkusza jest poza <main>, żeby animacja wejścia strony nie odsłaniała ramy */}
+        <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-t-[24px] bg-background md:rounded-none">
+          <main className={`flex-1 overflow-y-auto overflow-x-hidden p-3 pt-4 md:p-4 md:pb-4 z-0 relative w-full page-enter ${pathname.startsWith('/pracownicy/') || pathname.startsWith('/szablony-email/') ? 'pb-4' : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}>
+            {children}
+          </main>
+        </div>
         <ClientBottomNav
           pathname={pathname}
           onOpenMenu={() => setMobileMenuOpen(true)}
@@ -86,6 +94,8 @@ export const AppShell = React.memo(function AppShell({ children }: { children: R
         pathname={pathname}
         open={mobileMenuOpen}
         onOpenChange={setMobileMenuOpen}
+        // okno asystenta otwieramy dopiero po zamknięciu menu, żeby dwa dialogi się nie nałożyły
+        onAskData={() => window.setTimeout(() => setVoiceOpen(true), 350)}
       />
     </div>
   );

@@ -190,9 +190,9 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
     );
     const absenceModifiersClassNames = React.useMemo(
         () => ({
-            unreported: cn(ABSENCE_TYPE_META.unreported.blink, 'border-2 font-semibold'),
-            sick: cn(ABSENCE_TYPE_META.sick.blink, 'border-2 font-semibold'),
-            vacation: cn(ABSENCE_TYPE_META.vacation.blink, 'border-2 font-semibold'),
+            unreported: cn(ABSENCE_TYPE_META.unreported.tint, 'border-2 font-semibold'),
+            sick: cn(ABSENCE_TYPE_META.sick.tint, 'border-2 font-semibold'),
+            vacation: cn(ABSENCE_TYPE_META.vacation.tint, 'border-2 font-semibold'),
         }),
         []
     );
@@ -872,7 +872,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                                     'h-10 w-full justify-start gap-2 font-semibold',
                                     formData.viberSent
                                         ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-800 dark:text-emerald-400'
-                                        : 'animate-viber-blink border-destructive/50 text-destructive hover:text-destructive'
+                                        : 'viber-pending border-destructive/50 text-destructive hover:text-destructive'
                                 )}
                                 title={formData.viberSent ? t('employee.viberUndoHint') : t('employee.viberMarkSentHint')}
                                 onClick={() => setFormData(prev => ({ ...prev, viberSent: !prev.viberSent }))}

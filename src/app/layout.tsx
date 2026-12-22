@@ -1,17 +1,11 @@
 import './globals.css';
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { cn } from '@/lib/utils';
 import { Providers } from '@/components/providers';
 import { AppShell } from '@/components/app-shell';
 import ServiceWorkerRegister from '@/components/service-worker-register';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-heading',
-});
 
 const inter = Inter({
   subsets: ['latin'],
@@ -24,8 +18,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#efeff1' },
-    { media: '(prefers-color-scheme: dark)', color: '#18191b' },
+    { media: '(prefers-color-scheme: light)', color: '#d9742f' },
+    { media: '(prefers-color-scheme: dark)', color: '#6f3412' },
   ],
 };
 
@@ -59,8 +53,7 @@ export default function RootLayout({
     <html lang="pl" suppressHydrationWarning>
       <body className={cn(
         "font-sans antialiased bg-background text-foreground selection:bg-primary/15",
-        inter.variable,
-        jakarta.variable
+        inter.variable
       )}>
         <ServiceWorkerRegister />
         <Providers>

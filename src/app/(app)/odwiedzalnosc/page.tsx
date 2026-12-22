@@ -9,7 +9,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, CalendarIcon, CalendarDays, ChevronLeft, ChevronRight, UserX, Copy, Info, Users, X } from 'lucide-react';
+import { Loader2, CalendarIcon, CalendarDays, ChevronLeft, ChevronRight, UserX, Copy, X } from 'lucide-react';
 import { PageHeader } from '@/components/page-header';
 import type { Employee, Absence } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
@@ -35,6 +35,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { excelLikeMatch } from '@/lib/search';
+import { ListGroup } from '@/components/ui/grouped-list';
+import { AbsentOverview } from '@/components/absent-overview';
+import { AbsenceDateSearchCard } from '@/components/absence-date-search-card';
 
 import { t } from '@/lib/i18n';
 const DepartmentStats = ({
@@ -54,12 +57,12 @@ const DepartmentStats = ({
 
   return (
     <Card>
-      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between md:flex-col md:items-start">
         <div>
           <CardTitle>{t('attendance.absenceByDepartment')}</CardTitle>
           <CardDescription>{t('attendance.averageAbsenceInTheMonth')}</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" className="w-full sm:w-auto" onClick={() => onCopy(formatListForCopy())}>
+        <Button variant="ghost" size="sm" className="w-full sm:w-auto md:-ml-3" onClick={() => onCopy(formatListForCopy())}>
           <Copy className="mr-2 h-4 w-4" />
           {t('attendance.copyList')}
         </Button>
@@ -100,7 +103,8 @@ const DepartmentStats = ({
 
 
 export default function OdwiedzalnoscPage() {
-  const { absences, isLoading: isAppLoading, addAbsence, deleteAbsence } = useAppContext();
+  const { employees: allEmployees, absences, isLoading: isAppLoading, addAbsence, deleteAbsence } = useAppContext();
+  const [tab, setTab] = useState('employees');
   const { employees: activeEmployees, isLoading: isEmployeesLoading } = useEmployees('aktywny');
   const { toast } = useToast();
   
@@ -270,100 +274,15 @@ export default function OdwiedzalnoscPage() {
 
   const employeesContent = (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {dateFilteredEmployees.map(emp => (
-              <EmployeeAttendanceCard
-                  key={emp.id}
-                  employee={emp}
-                  absences={absences}
-                  currentDate={currentDate}
-                  holidays={holidays}
-                  onToggleAbsence={handleToggleAbsence}
-              />
-          ))}
-      </div>
-      {dateFilteredEmployees.length === 0 && (
-          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed text-center p-12 text-muted-foreground h-full">
-              <UserX className="h-12 w-12 mb-4" />
-              <h3 className="text-lg font-semibold">{t('attendance.noEmployees')}</h3>
-              <p className="text-sm">{t('attendance.noEmployeesMatchTheSelected')}</p>
-          </div>
-      )}
-    </>
-  );
-
-  const statsContent = (
-    <DepartmentStats
-        departmentData={departmentStats}
-        onCopy={handleCopy}
-    />
-  );
-
-  return (
-    <div className="min-h-full w-full">
-        {isLoading ? (
-            <div className="flex min-h-[50vh] w-full items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        ) : (
-            <>
-                <PageHeader
-                    title={t('attendance.attendance')}
-                    description={t('attendance.manageEmployeeAbsencesAndReview')}
-                />
-
-                <div className="mb-6 flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
-                    <Card className="min-w-[70%] sm:min-w-0">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{t('attendance.workingDaysInTheMonth')}</CardTitle>
-                            <Info className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{workingDaysInMonth}</div>
-                        </CardContent>
-                    </Card>
-                    <Card className="min-w-[70%] sm:min-w-0">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{t('attendance.totalAbsencesMonth')}</CardTitle>
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{totalAbsencesInMonth}</div>
-                        </CardContent>
-                    </Card>
-                    <Card className="min-w-[70%] sm:min-w-0">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">{t('attendance.absenceRateMonth')}</CardTitle>
-                            <UserX className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{totalAbsencePercentage.toFixed(2)}%</div>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="mb-6 flex flex-col gap-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <h2 className="text-xl sm:text-2xl font-bold tracking-tight capitalize">
-                            {format(currentDate, 'LLLL yyyy', { locale: getDateLocale() })}
-                        </h2>
-                        <AttendanceExcelExportButton
-                            currentDate={currentDate}
-                            employees={dateFilteredEmployees}
-                            absences={absences}
-                            workingDays={workingDaysInMonth}
-                            selectedDates={isDateFilterActive ? absenceDateFilter : undefined}
-                        />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
                         <Input
                             placeholder={t('attendance.searchByName')}
-                            className="flex-1 min-w-[140px]"
+                            className="h-10 min-w-0 flex-1 rounded-xl bg-card"
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                         <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                            <SelectTrigger className="flex-1 min-w-[140px] sm:w-[200px] sm:flex-none">
+                            <SelectTrigger className="order-last h-10 w-full rounded-xl bg-card md:order-none md:w-[200px]">
                                 <SelectValue placeholder={t('attendance.selectADepartment')} />
                             </SelectTrigger>
                             <SelectContent>
@@ -377,17 +296,16 @@ export default function OdwiedzalnoscPage() {
                         <Popover>
                             <PopoverTrigger asChild>
                                 <Button
-                                    variant={isDateFilterActive ? 'secondary' : 'outline'}
-                                    className={cn(
-                                        'flex-1 min-w-[140px] sm:flex-none justify-start h-9',
-                                        isDateFilterActive && 'text-primary border-primary/40'
-                                    )}
+                                    variant="outline"
+                                    className={cn('h-10 min-w-10 shrink-0 gap-1.5 rounded-xl bg-card px-3', isDateFilterActive && 'border-primary/40 text-primary')}
+                                    aria-label={isDateFilterActive ? t('attendance.selectedDaysCount', { count: absenceDateFilter.length }) : t('attendance.filterByDates')}
+                                    title={t('attendance.filterByDates')}
                                 >
-                                    <CalendarDays className="mr-2 h-4 w-4 shrink-0" />
-                                    {isDateFilterActive ? t('attendance.selectedDaysCount', { count: absenceDateFilter.length }) : t('attendance.filterByDates')}
+                                    <CalendarDays className="h-4 w-4 shrink-0" />
+                                    {isDateFilterActive && <span className="text-sm font-semibold tabular-nums">{absenceDateFilter.length}</span>}
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
+                            <PopoverContent className="w-auto p-0" align="end">
                                 <Calendar
                                     mode="multiple"
                                     selected={absenceDateFilter}
@@ -409,20 +327,14 @@ export default function OdwiedzalnoscPage() {
                                 </div>
                             </PopoverContent>
                         </Popover>
+                        <AttendanceExcelExportButton
+                            currentDate={currentDate}
+                            employees={dateFilteredEmployees}
+                            absences={absences}
+                            workingDays={workingDaysInMonth}
+                            selectedDates={isDateFilterActive ? absenceDateFilter : undefined}
+                        />
                     </div>
-                    <div className="flex items-center gap-1 p-1 rounded-md border bg-card w-full sm:w-auto">
-                        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => setCurrentDate(prev => add(prev, { months: -1 }))}><ChevronLeft /></Button>
-                        <Select value={String(getMonth(currentDate))} onValueChange={v => setCurrentDate(setMonth(currentDate, Number(v)))}>
-                            <SelectTrigger className="flex-1 sm:w-32 h-10"><SelectValue /></SelectTrigger>
-                            <SelectContent>{months.map(m => <SelectItem key={m.value} value={String(m.value)}>{m.label}</SelectItem>)}</SelectContent>
-                        </Select>
-                        <Select value={String(getYear(currentDate))} onValueChange={v => setCurrentDate(setYear(currentDate, Number(v)))}>
-                            <SelectTrigger className="w-20 sm:w-24 h-10 shrink-0"><SelectValue /></SelectTrigger>
-                            <SelectContent>{years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
-                        </Select>
-                        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" onClick={() => setCurrentDate(prev => add(prev, { months: 1 }))}><ChevronRight /></Button>
-                    </div>
-                </div>
 
                 {/* Wynik filtra dat: kto był nieobecny w wybranych dniach (grupowane po działach) */}
                 {isDateFilterActive && (
@@ -467,21 +379,87 @@ export default function OdwiedzalnoscPage() {
                     </Card>
                 )}
 
-                {isMobile ? (
-                    <Tabs defaultValue="employees" className="space-y-4">
-                        <TabsList className="grid w-full grid-cols-2">
-                            <TabsTrigger value="employees" className="min-h-[44px]">{t('attendance.employees')}</TabsTrigger>
-                            <TabsTrigger value="departments" className="min-h-[44px]">{t('attendance.departments')}</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="employees">{employeesContent}</TabsContent>
-                        <TabsContent value="departments">{statsContent}</TabsContent>
-                    </Tabs>
-                ) : (
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div className="lg:col-span-2">{employeesContent}</div>
-                        <div className="lg:col-span-1">{statsContent}</div>
-                    </div>
-                )}
+      {dateFilteredEmployees.length > 0 ? (
+          <ListGroup>
+              {dateFilteredEmployees.map(emp => (
+                  <EmployeeAttendanceCard
+                      key={emp.id}
+                      employee={emp}
+                      absences={absences}
+                      currentDate={currentDate}
+                      holidays={holidays}
+                      onToggleAbsence={handleToggleAbsence}
+                  />
+              ))}
+          </ListGroup>
+      ) : (
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-secondary text-center p-12 text-muted-foreground">
+              <UserX className="h-12 w-12 mb-4" />
+              <h3 className="text-lg font-semibold">{t('attendance.noEmployees')}</h3>
+              <p className="text-sm">{t('attendance.noEmployeesMatchTheSelected')}</p>
+          </div>
+      )}
+    </>
+  );
+
+  const statsContent = (
+    <DepartmentStats
+        departmentData={departmentStats}
+        onCopy={handleCopy}
+    />
+  );
+
+  return (
+    <div className="mx-auto min-h-full w-full max-w-6xl pb-8">
+        {isLoading ? (
+            <div className="flex min-h-[50vh] w-full items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        ) : (
+            <>
+                <PageHeader title={t('attendance.attendance')} />
+
+                <Tabs value={isMobile || tab !== 'departments' ? tab : 'employees'} onValueChange={setTab}>
+                    <TabsList className={cn('mb-3 grid w-full md:w-fit', isMobile ? 'grid-cols-3' : 'grid-cols-2')}>
+                        <TabsTrigger value="employees">{t('attendance.employees')}</TabsTrigger>
+                        {isMobile && <TabsTrigger value="departments">{t('attendance.departments')}</TabsTrigger>}
+                        <TabsTrigger value="history">{t('attendance.history')}</TabsTrigger>
+                    </TabsList>
+
+                    {tab !== 'history' && (
+                        <div className="mb-4 space-y-2">
+                            <div className="flex w-full items-center gap-1 rounded-2xl bg-secondary p-1 md:w-fit">
+                                <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={t('attendance.previousMonth')} onClick={() => setCurrentDate(prev => add(prev, { months: -1 }))}><ChevronLeft /></Button>
+                                <Select value={String(getMonth(currentDate))} onValueChange={v => setCurrentDate(setMonth(currentDate, Number(v)))}>
+                                    <SelectTrigger className="h-10 flex-1 border-0 font-semibold capitalize md:w-36"><SelectValue /></SelectTrigger>
+                                    <SelectContent>{months.map(m => <SelectItem key={m.value} value={String(m.value)}>{m.label}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <Select value={String(getYear(currentDate))} onValueChange={v => setCurrentDate(setYear(currentDate, Number(v)))}>
+                                    <SelectTrigger className="h-10 w-24 shrink-0 border-0 font-semibold"><SelectValue /></SelectTrigger>
+                                    <SelectContent>{years.map(y => <SelectItem key={y} value={String(y)}>{y}</SelectItem>)}</SelectContent>
+                                </Select>
+                                <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0" aria-label={t('attendance.nextMonth')} onClick={() => setCurrentDate(prev => add(prev, { months: 1 }))}><ChevronRight /></Button>
+                            </div>
+                            <p className="px-1 text-[13px] text-muted-foreground">
+                                {t('attendance.monthSummary', { days: workingDaysInMonth, absences: totalAbsencesInMonth, rate: totalAbsencePercentage.toFixed(2) })}
+                            </p>
+                        </div>
+                    )}
+
+                    <TabsContent value="employees" className="mt-0">
+                        {isMobile ? employeesContent : (
+                            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+                                <div className="lg:col-span-2">{employeesContent}</div>
+                                <div className="lg:col-span-1">{statsContent}</div>
+                            </div>
+                        )}
+                    </TabsContent>
+                    {isMobile && <TabsContent value="departments" className="mt-0">{statsContent}</TabsContent>}
+                    <TabsContent value="history" className="mt-0 space-y-6">
+                        <AbsentOverview employees={activeEmployees} historicalEmployees={allEmployees} absences={absences} />
+                        <AbsenceDateSearchCard employees={activeEmployees} absences={absences} />
+                    </TabsContent>
+                </Tabs>
             </>
         )}
     </div>

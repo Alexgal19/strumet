@@ -10,10 +10,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from '@/components/ui/button';
-import { RotateCcw, Trash2, Printer, MoreHorizontal, CheckCheck } from 'lucide-react';
+import { RotateCcw, Printer, CheckCheck } from 'lucide-react';
 import type { Employee, ClothingIssuance } from '@/lib/types';
 import { ClothingIssuancePrintForm } from '@/components/clothing-issuance-print-form';
 import { PageHeader } from '@/components/page-header';
@@ -26,12 +25,13 @@ import {
 } from "@/components/ui/sheet";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { TerminatedExcelImportButton } from '@/components/terminated-excel-import-button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useAppContext } from '@/context/app-context';
 import { useEmployees } from '@/hooks/use-employees';
 import { useI18n, rich } from '@/lib/i18n';
+import { EmployeesSwitch } from '@/components/employees-switch';
 import { EmployeeTable } from '../employees/employee-table';
-import { ExcelExportButton } from '@/components/excel-export-button';
+import { ExportButton, useEmployeeExports } from '@/components/employees-export';
+import { ListMenu, ListMenuDivider, ListMenuExports, ListMenuLabel } from '@/components/list-menu';
 import { EmployeeForm } from '@/components/employee-form';
 import { EmployeeTimeline } from '@/components/employee-timeline';
 import { LegalizationEmailDialog } from '@/components/legalization-email-dialog';
@@ -49,7 +49,7 @@ const exportColumns = [
 ];
 
 export default function ZwolnieniPage() {
-  const { config, isLoading: isContextLoading, handleRestoreEmployee, handleDeleteAllEmployees, handleRestoreAllTerminatedEmployees, handleDeleteEmployeePermanently, handleSaveEmployee, handleSetViberSent } = useAppContext();
+  const { config, isLoading: isContextLoading, handleRestoreEmployee, handleRestoreAllTerminatedEmployees, handleDeleteEmployeePermanently, handleSaveEmployee, handleSetViberSent } = useAppContext();
   const { t } = useI18n();
   const { employees: terminatedEmployees, isLoading: isEmployeesLoading } = useEmployees('zwolniony');
   const isMobile = useIsMobile();
@@ -59,7 +59,8 @@ export default function ZwolnieniPage() {
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
   const [clothingPrintData, setClothingPrintData] = useState<{ employee: Employee; issuance: ClothingIssuance } | null>(null);
   const [legalizationEmployee, setLegalizationEmployee] = useState<Employee | null>(null);
-  const [isMoreOpen, setIsMoreOpen] = useState(false);
+  // Potwierdzenia renderowane poza menu — zamknięcie menu ich nie usuwa.
+  const [confirmAll, setConfirmAll] = useState<'viber' | 'restore' | null>(null);
   const clothingPrintRef = React.useRef<HTMLDivElement>(null);
 
   const handlePrintClothingIssuance = (employee: Employee, issuance: ClothingIssuance) => {
@@ -93,6 +94,34 @@ export default function ZwolnieniPage() {
     [terminatedEmployees]
   );
 
+  const exports = useEmployeeExports({
+    employees: terminatedEmployees,
+    columns: exportColumns,
+    fileName: 'zwolnieni_pracownicy',
+  });
+
+  const bulkItems = (close: () => void) => (
+    <>
+      <ListMenuLabel>{t('employee.importAndBulk')}</ListMenuLabel>
+      <div className="[&>button]:w-full [&>button]:justify-start">
+        <TerminatedExcelImportButton />
+      </div>
+      <Button
+        variant="ghost"
+        className="w-full justify-start min-h-12 md:min-h-9 text-emerald-700 hover:text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-400"
+        disabled={viberPendingIds.length === 0}
+        onClick={() => { close(); setConfirmAll('viber'); }}
+      >
+        <CheckCheck className="mr-2 h-4 w-4" />
+        {t('employee.viberMarkAll')}
+      </Button>
+      <Button variant="ghost" className="w-full justify-start min-h-12 md:min-h-9" onClick={() => { close(); setConfirmAll('restore'); }}>
+        <RotateCcw className="mr-2 h-4 w-4" />
+        {t('employee.restoreAll')}
+      </Button>
+    </>
+  );
+
   const handleEditEmployee = (employee: Employee) => {
     setEditingEmployee(employee);
   };
@@ -100,100 +129,12 @@ export default function ZwolnieniPage() {
   return (
     <div className="flex h-full flex-col px-4 pt-4 md:px-6 md:pt-5">
       <PageHeader
-        title={t('employee.terminatedTitle')}
-        description={t('employee.terminatedDesc')}
+        title={t('nav.aktywniShort')}
       >
-        {/* Parzystość z /aktywni: eksport + ⋯ menu dostępne na każdym breakpointcie */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <ExcelExportButton
-            employees={terminatedEmployees}
-            columns={exportColumns}
-            fileName="zwolnieni_pracownicy"
-            className="min-h-12 md:min-h-10"
-          />
-          <Popover open={isMoreOpen} onOpenChange={setIsMoreOpen}>
-            <PopoverTrigger asChild>
-              <Button variant="outline" size="icon" title={t('employee.moreOptions')} className="h-12 w-12 md:h-10 md:w-10">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-64 p-2 flex flex-col gap-1" align="end">
-              <div className="text-xs font-semibold text-muted-foreground px-2 py-1.5">{t('employee.importAndBulk')}</div>
-              <div className="[&>button]:w-full [&>button]:justify-start">
-                <TerminatedExcelImportButton />
-              </div>
-
-              <div className="my-1 h-px bg-border" />
-
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start h-9 text-emerald-700 hover:text-emerald-800 hover:bg-emerald-500/10 dark:text-emerald-400"
-                    disabled={viberPendingIds.length === 0}
-                    onClick={() => setIsMoreOpen(false)}
-                  >
-                    <CheckCheck className="mr-2 h-4 w-4" />
-                    {t('employee.viberMarkAll')}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t('employee.viberMarkAllDesc', { count: viberPendingIds.length })}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => handleSetViberSent(viberPendingIds, true)}>{t('employee.continue')}</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="ghost" className="w-full justify-start h-9" onClick={() => setIsMoreOpen(false)}>
-                    <RotateCcw className="mr-2 h-4 w-4" />
-                    {t('employee.restoreAll')}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t('employee.restoreAllDesc')}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleRestoreAllTerminatedEmployees}>{t('employee.continue')}</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="ghost" className="w-full justify-start h-9 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => setIsMoreOpen(false)}>
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    {t('employee.deleteAll')}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t('employee.deleteAllDesc')}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDeleteAllEmployees}>{t('employee.continue')}</AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </PopoverContent>
-          </Popover>
+        <EmployeesSwitch className="w-full md:mr-2 md:w-auto" />
+        <div className="hidden shrink-0 items-center gap-2 md:flex">
+          <ExportButton actions={exports.actions} />
+          <ListMenu>{bulkItems}</ListMenu>
         </div>
       </PageHeader>
 
@@ -213,9 +154,42 @@ export default function ZwolnieniPage() {
           onLegalizationEmail={setLegalizationEmployee}
           exportColumns={exportColumns}
           exportFileName="zwolnieni_pracownicy"
+          toolbarActions={
+            <ListMenu>
+              {(close) => (
+                <>
+                  <ListMenuExports actions={exports.actions} close={close} />
+                  <ListMenuDivider />
+                  {bulkItems(close)}
+                </>
+              )}
+            </ListMenu>
+          }
           initialSorting={[{ id: 'terminationDate', desc: true }]}
         />
       </div>
+
+      <AlertDialog open={confirmAll !== null} onOpenChange={(open) => !open && setConfirmAll(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('employee.areYouSure')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAll === 'viber'
+                ? t('employee.viberMarkAllDesc', { count: viberPendingIds.length })
+                : t('employee.restoreAllDesc')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => {
+              if (confirmAll === 'viber') void handleSetViberSent(viberPendingIds, true);
+              else void handleRestoreAllTerminatedEmployees();
+            }}>
+              {t('employee.continue')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={!!restoringEmployee} onOpenChange={(open) => !open && setRestoringEmployee(null)}>
         <AlertDialogContent>

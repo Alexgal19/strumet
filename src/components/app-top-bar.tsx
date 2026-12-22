@@ -3,9 +3,8 @@
 import React, { useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { signOut } from 'firebase/auth';
 import {
-  Bell, RefreshCw, Trash2, Loader2, LogOut, ChevronRight, Search, ArrowLeft
+  Bell, RefreshCw, Trash2, Loader2, ChevronRight, Search, ArrowLeft
 } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
@@ -28,7 +27,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { runManualChecks } from '@/ai/flows/run-manual-checks';
 import { useToast } from '@/hooks/use-toast';
 import { useAppContext } from '@/context/app-context';
-import { useHasMounted } from '@/hooks/use-mobile';
+import { useHasMounted, useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import type { TranslationKey } from '@/lib/i18n';
 import { CommandMenu } from './command-menu';
@@ -82,7 +82,7 @@ function Notifications() {
         <button aria-label={t('nav.notifications')} className="relative rounded-full p-2 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors min-w-[48px] min-h-[48px] flex items-center justify-center">
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
-            <Badge className="absolute -top-0.5 -right-0.5 h-4 min-w-4 justify-center p-0 text-xs bg-emerald-500 text-white border-0">
+            <Badge className="notif-badge absolute top-1.5 right-1.5 h-4 min-w-4 justify-center p-0 text-[10px] bg-destructive text-destructive-foreground border-0">
               {unreadCount > 9 ? '9+' : unreadCount}
             </Badge>
           )}
@@ -157,6 +157,9 @@ function Notifications() {
 
 interface AppTopBarProps {
   pathname: string;
+  /** Asystent „Zapytaj o dane” na telefonie otwierany z menu „Więcej”. */
+  voiceOpen: boolean;
+  onVoiceOpenChange: (open: boolean) => void;
 }
 
 function getBreadcrumb(pathname: string): { parent: TranslationKey; parentHref: string; current: TranslationKey } | null {
@@ -169,19 +172,12 @@ function getBreadcrumb(pathname: string): { parent: TranslationKey; parentHref: 
   return null;
 }
 
-export function AppTopBar({ pathname }: AppTopBarProps) {
+export function AppTopBar({ pathname, voiceOpen, onVoiceOpenChange }: AppTopBarProps) {
   const hasMounted = useHasMounted();
   const { isAdmin, isEditor } = useAppContext();
   const router = useRouter();
   const { t } = useI18n();
-
-  const handleLogout = useCallback(async () => {
-    const services = getFirebaseServices();
-    if (services?.auth) {
-      await signOut(services.auth);
-    }
-    router.push('/login');
-  }, [router]);
+  const isMobile = useIsMobile();
 
   const [commandOpen, setCommandOpen] = useState(false);
 
@@ -194,15 +190,15 @@ export function AppTopBar({ pathname }: AppTopBarProps) {
   if (!hasMounted) return null;
 
   const breadcrumb = getBreadcrumb(pathname);
-  // Dynamic page title for mobile top bar — Android pattern
+  // Duży tytuł ekranu na telefonie
   const titleKey = breadcrumb?.current ?? getPageTitleKey(pathname);
   const mobilePageTitle = titleKey ? t(titleKey) : 'Baza-ST';
 
   return (
     <>
       <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
-      <div className="sticky top-0 z-30 w-full bg-card/90 backdrop-blur-md border-b border-border/80">
-        {/* Desktop Top Bar */}
+      <div className="sticky top-0 z-30 w-full md:bg-background/90 md:backdrop-blur-xl">
+        {/* Desktop: sam pasek narzędzi — tytuł strony pokazuje PageHeader, żeby nie dublować */}
         <header className="hidden md:flex h-14 items-center px-6 gap-4 w-full">
           {breadcrumb ? (
             <nav className="flex items-center gap-2 text-sm flex-1 min-w-0">
@@ -213,77 +209,71 @@ export function AppTopBar({ pathname }: AppTopBarProps) {
               <span className="text-foreground font-semibold truncate">{t(breadcrumb.current)}</span>
             </nav>
           ) : (
-            <div className="flex items-center gap-2.5 flex-1 min-w-0">
-              <span className="text-sm font-semibold text-foreground truncate">{mobilePageTitle}</span>
-            </div>
+            <div className="flex-1" />
           )}
 
           <button
             onClick={() => setCommandOpen(true)}
-            className="hidden lg:flex h-9 w-64 shrink-0 items-center gap-2 rounded-lg border border-border bg-background/80 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+            className="hidden lg:flex h-9 w-64 shrink-0 items-center gap-2 rounded-xl bg-secondary px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <Search className="h-4 w-4 shrink-0" />
             <span className="flex-1 text-left text-[13px]">{t('common.search')}</span>
-            <kbd className="pointer-events-none rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+            <kbd className="pointer-events-none font-mono text-[11px] font-medium text-muted-foreground">
               ⌘K
             </kbd>
           </button>
 
           <div className="flex items-center gap-1.5 shrink-0">
             {(isAdmin || isEditor) && <Notifications />}
-            {(isAdmin || isEditor) && <LocalVoiceDialog />}
+            {(isAdmin || isEditor) && !isMobile && <LocalVoiceDialog />}
             <Separator orientation="vertical" className="h-5 mx-1 bg-border" />
             <LanguageToggle />
             <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleLogout}
-              className="h-9 w-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
-              title={t('common.logout')}
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
           </div>
         </header>
 
-        {/* Mobile top bar: contextual back or search, title and actions */}
-        <header className="flex md:hidden h-14 items-center px-2 w-full gap-1">
-          {isEditScreen ? (
+        {/* Telefon: duży tytuł + wyszukiwanie i powiadomienia; ekrany edycji mają „wstecz” */}
+        <header
+          className={cn(
+            'flex w-full items-center gap-1 px-2 pt-[env(safe-area-inset-top)] text-white md:hidden',
+            '[&_button:hover]:bg-black/20 [&_button]:bg-black/10 [&_button]:text-white [&_.notif-badge]:bg-white [&_.notif-badge]:text-primary',
+            isEditScreen ? 'h-[calc(3.5rem+env(safe-area-inset-top))]' : 'h-[calc(4rem+env(safe-area-inset-top))] pl-4'
+          )}
+        >
+          {isEditScreen && (
             <Button
               variant="ghost"
               size="icon"
               onClick={handleBack}
               aria-label={t('common.back')}
-              className="h-11 w-11 rounded-lg text-foreground shrink-0"
+              className="h-11 w-11 rounded-full shrink-0"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-          ) : (isAdmin || isEditor) ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setCommandOpen(true)}
-              aria-label={t('nav.searchSections')}
-              className="h-11 w-11 rounded-lg text-foreground shrink-0"
-            >
-              <Search className="h-5 w-5" />
-            </Button>
-          ) : null}
+          )}
 
-          {/* Dynamic page title — Android pattern (no brand logo on inner pages) */}
-          <span className="flex-1 font-heading text-[15px] font-bold tracking-tight truncate px-1">
+          {/* Na ekranach z własnym PageHeader to jedyny widoczny tytuł na telefonie */}
+          <span className={cn('flex-1 truncate font-heading font-bold tracking-tight', isEditScreen ? 'px-1 text-[17px]' : 'text-[28px] leading-tight')}>
             {mobilePageTitle}
           </span>
 
-          <div className="flex items-center gap-0.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 pr-1">
+            {!isEditScreen && (isAdmin || isEditor) && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCommandOpen(true)}
+                aria-label={t('nav.searchSections')}
+                className="h-11 w-11 rounded-full"
+              >
+                <Search className="h-5 w-5" />
+              </Button>
+            )}
             {(isAdmin || isEditor) && <Notifications />}
-            {(isAdmin || isEditor) && <span className="[&_button]:min-h-11 [&_button]:min-w-11"><LocalVoiceDialog /></span>}
-            <span className="[&_button]:min-h-11 [&_button]:min-w-11"><LanguageToggle /></span>
-            <span className="[&_button]:min-h-11 [&_button]:min-w-11"><ThemeToggle /></span>
           </div>
         </header>
       </div>
+      {(isAdmin || isEditor) && isMobile && <LocalVoiceDialog open={voiceOpen} onOpenChange={onVoiceOpenChange} />}
     </>
   );
 }
