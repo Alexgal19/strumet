@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminApp, adminStorage } from '@/lib/firebase-admin';
 import { certificatePathFromUrl } from '@/lib/certificate-url';
+import { verifyStaff } from '@/lib/server/verify-admin';
 
 const BUCKET_NAME = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || 'kadry-online-4h3x9.firebasestorage.app';
 
@@ -9,12 +10,16 @@ const getBucket = () => {
     return adminStorage().bucket(BUCKET_NAME);
 };
 
+const unauthorized = () => NextResponse.json({ error: 'Brak dostępu.' }, { status: 401 });
+
 /**
+ * Tylko dla administratora i redaktora (nagłówek Authorization: Bearer <token>).
  * GET /api/certificates?path=certificates/xxx.jpg[&download=1&name=...]
  * Serwuje plik certyfikatu przez Admin SDK — niezależnie od tokenów pobierania
  * Firebase Storage (które zmieniają się przy każdym ponownym przesłaniu).
  */
 export async function GET(req: NextRequest) {
+    if (!(await verifyStaff(req))) return unauthorized();
     try {
         const params = req.nextUrl.searchParams;
         const rawPath = params.get('path') || certificatePathFromUrl(params.get('url'));
@@ -49,6 +54,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+    if (!(await verifyStaff(req))) return unauthorized();
     try {
         const formData = await req.formData();
         const file = formData.get('file') as File | null;
@@ -94,6 +100,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+    if (!(await verifyStaff(req))) return unauthorized();
     try {
         const { url, empId } = await req.json();
         const bucket = getBucket();

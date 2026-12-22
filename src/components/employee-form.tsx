@@ -22,7 +22,8 @@ import { EmployeeNoteButton } from '@/components/employee-note-button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { joinFullName, getEmployeeNameParts } from '@/lib/person-name';
-import { certificateViewUrl, certificateExt } from '@/lib/certificate-url';
+import { certificateExt } from '@/lib/certificate-url';
+import { certificateRequest, fetchCertificate } from '@/lib/certificate-client';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
 
 
@@ -309,11 +310,7 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
             const uploadFormData = new FormData();
             uploadFormData.append('file', file);
             uploadFormData.append('empId', empId);
-            const res = await fetch('/api/certificates', {
-                method: 'POST',
-                body: uploadFormData,
-            });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const res = await certificateRequest(undefined, { method: 'POST', body: uploadFormData });
             const { url } = await res.json();
 
             handleChange('certificateUrl', url);
@@ -332,22 +329,41 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
         if (!formData.certificateUrl) return;
         const currentUrl = formData.certificateUrl;
         try {
-            await fetch('/api/certificates', {
+            await certificateRequest(undefined, {
                 method: 'DELETE',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: currentUrl, empId: employee?.id }),
-            }).catch(() => {});
-        } catch { /* ignore */ }
+            });
+        } catch (err) {
+            // Plik nadal istnieje, więc nie odpinamy go od pracownika
+            console.error('Delete error:', err);
+            toast({ variant: 'destructive', title: t('common.error'), description: t('employee.certDeleteFailed') });
+            return;
+        }
         handleChange('certificateUrl', undefined);
         toast({ title: t('employee.deleted'), description: t('employee.certDeleted') });
+    };
+
+    const handleCertOpen = async () => {
+        if (!formData.certificateUrl) return;
+        // Kartę otwieramy od razu po kliknięciu — po pobraniu pliku przeglądarka by ją zablokowała
+        const tab = window.open('', '_blank');
+        if (!tab) return handleCertDownload();
+        try {
+            const localUrl = URL.createObjectURL(await fetchCertificate(formData.certificateUrl));
+            tab.location.href = localUrl;
+            setTimeout(() => URL.revokeObjectURL(localUrl), 60_000);
+        } catch (err) {
+            tab.close();
+            console.error('Open error:', err);
+            toast({ variant: 'destructive', title: t('common.error'), description: t('employee.downloadFailed') });
+        }
     };
 
     const handleCertDownload = async () => {
         if (!formData.certificateUrl) return;
         try {
-            const res = await fetch(certificateViewUrl(formData.certificateUrl));
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const blob = await res.blob();
+            const blob = await fetchCertificate(formData.certificateUrl);
             const localUrl = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = localUrl;
@@ -702,15 +718,14 @@ export function EmployeeForm({ employee, onSave, onCancel, onTerminate, onPrintC
                             />
                             {formData.certificateUrl ? (
                                 <div className="flex items-center gap-1.5">
-                                    <a
-                                        href={certificateViewUrl(formData.certificateUrl)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
+                                    <button
+                                        type="button"
+                                        onClick={handleCertOpen}
                                         className="flex h-10 flex-1 min-w-0 items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 hover:bg-muted transition-colors"
                                     >
                                         <ImageIcon className="h-4 w-4 text-primary shrink-0" />
                                         <span className="text-xs font-medium text-foreground truncate">{t('employee.open')}</span>
-                                    </a>
+                                    </button>
                                     <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0" onClick={handleCertDownload} title={t('employee.download')}>
                                         <Download className="h-4 w-4 text-primary" />
                                     </Button>

@@ -5,7 +5,8 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { useToast } from '@/hooks/use-toast';
 import type { Employee } from '@/lib/types';
-import { certificateViewUrl, certificateExt } from '@/lib/certificate-url';
+import { certificateExt } from '@/lib/certificate-url';
+import { fetchCertificate } from '@/lib/certificate-client';
 
 import { t } from '@/lib/i18n';
 export function useCertificateDownload(employees: Employee[]) {
@@ -30,9 +31,7 @@ export function useCertificateDownload(employees: Employee[]) {
             for (const emp of certEmployees) {
                 if (!emp.certificateUrl) continue;
                 try {
-                    const res = await fetch(certificateViewUrl(emp.certificateUrl));
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    const blob = await res.blob();
+                    const blob = await fetchCertificate(emp.certificateUrl);
                     const name = emp.fullName.trim().replace(/\s+/g, '_');
                     const ext = certificateExt(emp.certificateUrl);
                     folder.file(`Certyfikat_${name}.${ext}`, blob);
