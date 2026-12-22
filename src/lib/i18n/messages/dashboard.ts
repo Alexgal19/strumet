@@ -3,7 +3,11 @@ import { defineMessages } from '../define';
 export default defineMessages({
   pl: {
     employeeNotes: 'Uwagi o pracownikach',
-    notesHint: 'Najnowsze uwagi są na górze. Wybierz daty, aby przeszukać historię.',
+    notesHint: 'Najnowsze uwagi są na górze. Wybierz daty, aby przeszukać historię, także wykonane.',
+    noteDone: 'Wykonane',
+    noteRestore: 'Przywróć',
+    noteUpdateError: 'Nie udało się zapisać zmiany.',
+    notesNoneOpen: 'Brak uwag do wykonania.',
     notesFrom: 'Od',
     notesTo: 'Do',
     notesEmpty: 'Brak uwag w wybranym zakresie dat.',
@@ -103,7 +107,11 @@ export default defineMessages({
   },
   en: {
     employeeNotes: 'Employee notes',
-    notesHint: 'Latest notes appear first. Choose dates to search the history.',
+    notesHint: 'Latest notes appear first. Choose dates to search the history, completed notes included.',
+    noteDone: 'Done',
+    noteRestore: 'Restore',
+    noteUpdateError: 'Could not save the change.',
+    notesNoneOpen: 'No open notes.',
     notesFrom: 'From',
     notesTo: 'To',
     notesEmpty: 'No notes in the selected date range.',

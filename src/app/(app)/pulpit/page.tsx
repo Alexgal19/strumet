@@ -29,6 +29,7 @@ export default function DashboardPage() {
     absences,
     fingerprintAppointments,
     isAdmin,
+    currentUser,
   } = useAppContext();
   const { employees: activeEmployees, isLoading: isEmployeesLoading } =
     useEmployees('aktywny');
@@ -142,7 +143,7 @@ export default function DashboardPage() {
         className="mb-0"
       />
 
-      <EmployeeNotesCard employees={employees} />
+      <EmployeeNotesCard employees={employees} canEdit={!!currentUser && currentUser.role !== 'guest'} />
 
       <DashboardActionCards
         employees={employees}

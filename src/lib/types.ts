@@ -50,6 +50,8 @@ export interface EmployeeNote {
   date: string; // YYYY-MM-DD
   text: string;
   createdAt: string;
+  completed?: boolean;
+  completedAt?: string | null;
 }
 
 export interface ConfigItem {
