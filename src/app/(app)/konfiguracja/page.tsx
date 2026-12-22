@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AuditLogList } from '@/components/audit-log-list';
 import { BackupCard } from '@/components/backup-card';
 import { DangerZoneCard } from '@/components/konfiguracja/danger-zone-card';
+import { MuseConnectorCard } from '@/components/konfiguracja/muse-connector-card';
 import { cn } from '@/lib/utils';
 import { configDialogTitles, CONFIG_CATEGORIES } from '@/components/konfiguracja/config-meta';
 import { JobTitleClothingSetsTab } from '@/components/konfiguracja/job-title-clothing-sets-tab';
@@ -119,9 +120,9 @@ export default function ConfigurationPage() {
   const editDialogTitle = currentConfigType ? configDialogTitles[currentConfigType].edit : t('settings.editItem');
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-full flex-col">
       {isLoading || !hasMounted ? (
-        <div className="flex h-full w-full items-center justify-center">
+        <div className="flex w-full flex-1 items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin" />
         </div>
         ) : (
@@ -133,7 +134,7 @@ export default function ConfigurationPage() {
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-grow flex flex-col">
                 {!isMobile && (
-                    <TabsList className={cn("grid w-full", isAdmin ? "grid-cols-2 sm:grid-cols-4 lg:grid-cols-7" : "grid-cols-2")}>
+                    <TabsList className="flex w-full justify-start overflow-x-auto [scrollbar-width:none] [&>*]:flex-auto">
                         <TabsTrigger value="lists">{t('settings.lists')}</TabsTrigger>
                         <TabsTrigger value="clothing_sets">{t('settings.labelClothingSets')}</TabsTrigger>
                         {isAdmin && <TabsTrigger value="api_keys">{t('settings.emailSmtp')}</TabsTrigger>}
@@ -141,6 +142,7 @@ export default function ConfigurationPage() {
                         {isAdmin && <TabsTrigger value="users">{t('settings.catUsers')}</TabsTrigger>}
                         {isAdmin && <TabsTrigger value="audit">{t('settings.history')}</TabsTrigger>}
                         {isAdmin && <TabsTrigger value="backup">{t('settings.data')}</TabsTrigger>}
+                        {isAdmin && <TabsTrigger value="muse">Muse</TabsTrigger>}
                     </TabsList>
                 )}
 
@@ -183,6 +185,12 @@ export default function ConfigurationPage() {
                             <BackupCard />
                             <DangerZoneCard />
                         </div>
+                    </TabsContent>
+                )}
+
+                {isAdmin && (
+                    <TabsContent value="muse" className={cn('flex-grow mt-6', isMobile && hubOpen && 'hidden')}>
+                        <MuseConnectorCard />
                     </TabsContent>
                 )}
 

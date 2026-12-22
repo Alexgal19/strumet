@@ -7,6 +7,7 @@ import {
   Users,
   History,
   Database,
+  Mic,
   type LucideIcon,
 } from 'lucide-react';
 import { t } from '@/lib/i18n';
@@ -50,4 +51,5 @@ export const CONFIG_CATEGORIES: ConfigCategory[] = [
   { value: 'users', get label() { return t('settings.catUsers'); }, get description() { return t('settings.catUsersDesc'); }, icon: Users, adminOnly: true },
   { value: 'audit', get label() { return t('settings.catAudit'); }, get description() { return t('settings.catAuditDesc'); }, icon: History, adminOnly: true },
   { value: 'backup', get label() { return t('settings.catBackup'); }, get description() { return t('settings.catBackupDesc'); }, icon: Database, adminOnly: true },
+  { value: 'muse', get label() { return t('settings.catMuse'); }, get description() { return t('settings.catMuseDesc'); }, icon: Mic, adminOnly: true },
 ];
